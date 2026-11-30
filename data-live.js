@@ -180,7 +180,7 @@ window.MES_HIGHLIGHTS_CURADOS = MESES_12.indexOf(window.DATA.mes_actual) + 1;
 // (3,299 líneas, Real MTD $17,318,469: CDMX $14.76M, GDL $2.28M, MTP $0.27M). Misma metodología del 12 al 23-nov: Base!F por sede = Real + días ponderados restantes (1.0) x (a x ritmo del mes + (1-a) x ritmo ago-oct, sin almacenamientos ni subrogación; a = 22.25/(22.25+10))
 // + cola de mantenimientos + 50% del promedio ago-oct de subrogación. Ritmo ago-oct calibrado con el corte 23 (CDMX $427K, GDL $108K, MTP $38K por día ponderado). La cola de mantenimientos se reduce de $0.35M a $0.01M: los almacenamientos se cobran sobre todo en los primeros días del mes y del 24 al 29-nov solo entraron $22K en CDMX.
 // Proyección $17.98M (CDMX $15.30M, GDL $2.38M, MTP $0.29M; bajo $17.95M sin más subrogación, alto $18.01M; con la cola de $0.35M completa serían $18.32M).
-// Atenciones: ATEN_PROY_NOV26_CORTE29. Consultas, HubSpot, médicos y conversión siguen al corte 23-nov hasta su actualización.
+// Atenciones: ATEN_PROY_NOV26_CORTE29. Consultas (real 329: CDMX 180, GDL 117, MTP 32; proy 351), No Show, ranking de consultas, HubSpot (mecanismos, clínicas, leads/citas/conversión) y subrogación (pacientes) también al corte 29-nov. Médicos (PorMedico/ConceptosPorMedico) y conversión a tratamiento (data_conv.js) siguen al corte 23-nov hasta su actualización.
 // ACTUALIZADO 24-nov-2026: CORTE 23-nov-2026 (noviembre, 17.63 de 23.25 días hábiles equivalentes). Cargos de vRepro del 1 al 23 nov
 // (2,610 líneas, Real MTD $13,502,023: CDMX $11.55M, GDL $1.81M, MTP $0.15M). Misma metodología del 12, 16, 18 y 22-nov: Base!F por sede = Real + días ponderados restantes x (a x ritmo del mes + (1-a) x ritmo ago-oct, sin almacenamientos ni subrogación; a = 17.63/(17.63+10))
 // + cola de mantenimientos $0.35M + 50% del promedio ago-oct de subrogación. Proyección $17.36M (bajo $17.20M, alto $17.51M). El bloqueo de agenda de Metepec (16-20 nov) ya terminó: sin días descontados.
@@ -229,7 +229,7 @@ window.MES_HIGHLIGHTS_CURADOS = MESES_12.indexOf(window.DATA.mes_actual) + 1;
 // Consultas: sin agenda leída para nov 3-30; proyección por RITMO (Real + peso restante x ritmo U3M por día hábil equivalente) = 299.
 // Oct queda cerrado (Real) en la columna de octubre del ranking; AJUSTE_ATEN_OCT_2026 solo aplica a octubre.
 let CORTE_REAL_DIA = 29;
-const CORTE_HUBSPOT_DIA = 23; // HubSpot/mecanismos al corte 23-nov (Interesa2, fecha local del portal)
+const CORTE_HUBSPOT_DIA = 29; // HubSpot/mecanismos al corte 29-nov (Interesa2, fecha local del portal)
 const CORTE_MES = 11; // mes (1-12) al que corresponde CORTE_REAL_DIA
 window.getCorteRealDia = () => CORTE_REAL_DIA;
 window.mesVigenteEstaCerrado = () => mesVigenteCerrado(MES_VIGENTE);
@@ -1331,25 +1331,25 @@ function buildMonthlyRealMetric(rows, anio = ANIO_VIGENTE, esAtenciones = false,
   ============================================================================
 */
 const CONSULTAS_PROY = {
-  anio: 2026, mes: 11, corte: 23, showRate: 80, modelo: "bru", m6: 320,
-  // 24-nov-2026 (corte 23-nov).
-  // Real al 23-nov desde vRepro (grupo Primera Vez, Terminadas): 250 = CDMX 142, GDL 84, MTP 24. vRepro cambia estatus a posteriori (No Asiste / citas movidas), por lo que el conteo puede moverse unas unidades entre cortes.
-  // MODELO v2 (24-nov): base = Terminadas + agenda pendiente 24-30 nov x factor de llenado empirico por horizonte (realizado/agenda al corte observado en los cortes 12, 16, 18 y 22-nov por sede; ya incluye no show y citas agendadas tarde) con la parte tardia escalada por el flujo de citas nuevas de HubSpot (CDMX x0.92, GDL x1.05, MTP x1.22). Rango = remanente x 0.88 a x 1.12. Backtest previo: error medio 3.2 por sede-corte vs 4.1 (Bru) y 5.6 (agenda x show).
-  // Agenda pendiente (vRepro, Citado/Confirmada, primera vez): CDMX 55, GDL 34, MTP 16. Show rate (oct + nov al 23): CDMX 85% observado (se usa 80% como supuesto conservador desde el 24-nov, a pedido de Marite; las citas nuevas se mantienen: CDMX 195 -> 192), GDL 77%, MTP 66%.
+  anio: 2026, mes: 11, corte: 29, showRate: 80, modelo: "bru", m6: 320,
+  // 30-nov-2026 (corte 29-nov).
+  // Real al 29-nov desde vRepro (grupo Primera Vez, Terminadas): 329 = CDMX 180, GDL 117, MTP 32. vRepro cambia estatus a posteriori (No Asiste / citas movidas), por lo que el conteo puede moverse unas unidades entre cortes.
+  // Al corte 29 solo queda el lun 30-nov (el dom 29 casi no tiene agenda): base = Terminadas + agenda pendiente del 30-nov (Citado/Confirmada/En consulta) x factor de llenado 0.90 de 1 dia de horizonte (incluye no show y citas del mismo dia). Rango: remanente x 1.12 (max); min = piso.
+  // Agenda pendiente 30-nov (vRepro, grupo Primera Vez): CDMX 16, GDL 5, MTP 3. Show rate (oct + nov al 29): CDMX 85% observado (se mantiene 80% como supuesto conservador, a pedido de Marite desde el 24-nov), GDL 77%, MTP 66%.
   // Piso = Terminadas + agenda x show rate. Referencia cruzada: ritmo M6 = 320 (backtest MAPE 6.9%).
   sedes: {
-    CDMX: { piso: 186, base: 192, min: 186, max: 199 },
-    GDL:  { piso: 110, base: 120, min: 116, max: 124 },
-    MTP:  { piso: 35,  base: 36,  min: 35,  max: 38 },
+    CDMX: { piso: 193, base: 194, min: 193, max: 196 },
+    GDL:  { piso: 121, base: 122, min: 121, max: 122 },
+    MTP:  { piso: 34,  base: 35,  min: 34,  max: 35 },
   },
-  total: { piso: 331, base: 348, min: 337, max: 361 },
+  total: { piso: 348, base: 351, min: 348, max: 353 },
 };
 // 24-nov-2026 (pedido de Marite): consultas terminadas (Primera Vez, Terminada) de la Dra. Mónica Olavarria desde el 19-oct-2026 se muestran como Benito Juárez
 // (solo atiende ahí). vRepro las registra en la delegación CDMX, por lo que CDMX total no cambia: se parte el "Real" en Ciudad de México + Benito Juárez.
-// Nov al corte 23-nov: 8 (Hernández E., Juárez Gómez, Solórzano, Muñoz Rivas, Martínez A.B., Ocampo, Ramírez L., Bolaina). Oct (19-31): 0.
-const CONSULTAS_BJ = { mes: 11, corte: 23, real: 8 };
+// Nov al corte 29-nov: 14 (8 al 23-nov: Hernández E., Juárez Gómez, Solórzano, Muñoz Rivas, Martínez A.B., Ocampo, Ramírez L., Bolaina; +6 del 24 al 29-nov: 26-nov 2, 28-nov 4). Oct (19-31): 0.
+const CONSULTAS_BJ = { mes: 11, corte: 29, real: 14 };
 function consultasProyActiva() {
-  return ANIO_VIGENTE === CONSULTAS_PROY.anio && MES_VIGENTE === CONSULTAS_PROY.mes; // el corte de consultas (CONSULTAS_PROY.corte = 23) se actualiza a mano con cada refresco
+  return ANIO_VIGENTE === CONSULTAS_PROY.anio && MES_VIGENTE === CONSULTAS_PROY.mes; // el corte de consultas (CONSULTAS_PROY.corte = 29) se actualiza a mano con cada refresco
 }
 function consultasAgendadoEsperado(sede, realVig, agendadoSheet) {
   if (!consultasProyActiva()) return agendadoSheet;
@@ -1522,69 +1522,68 @@ const CONSULTAS_OCT_PROYECTADO = {
  "FERTILIDAD INTEGRAL Metepec|Fertility Check up Mujeres": 1,
  "FERTILIDAD INTEGRAL Metepec|Fertility Check up Parejas": 1,
 };
-// Noviembre 2026 del ranking de consultas (corte 23-nov-2026): Terminadas del grupo Primera Vez del 1 al 23 nov (CDMX 142, GDL 84, MTP 24 = 250).
+// Noviembre 2026 del ranking de consultas (corte 29-nov-2026): Terminadas del grupo Primera Vez (incluye check-ups y consultas ginecológicas) del 1 al 29 nov (CDMX 180, GDL 117, MTP 32 = 329).
 const CONSULTAS_VREPRO_NOV_2026 = {
- "FERTILIDAD INTEGRAL Ciudad de México|Consulta primera vez": 59,
- "FERTILIDAD INTEGRAL Ciudad de México|Consulta primera vez online": 22,
- "FERTILIDAD INTEGRAL Guadalajara|Check up Ginecologico": 19,
- "FERTILIDAD INTEGRAL Ciudad de México|Fertility Check up Mujeres": 16,
- "FERTILIDAD INTEGRAL Guadalajara|Check-up SOMP": 16,
- "FERTILIDAD INTEGRAL Ciudad de México|Consulta primera vez online gratis": 15,
- "FERTILIDAD INTEGRAL Metepec|Consulta primera vez": 13,
- "FERTILIDAD INTEGRAL Guadalajara|Consulta primera vez": 12,
- "FERTILIDAD INTEGRAL Ciudad de México|Consulta de Primera Vez IP's": 10,
- "FERTILIDAD INTEGRAL Guadalajara|Fertility Check up Mujeres": 10,
- "FERTILIDAD INTEGRAL Guadalajara|Check up Integral": 8,
- "FERTILIDAD INTEGRAL Guadalajara|Fertility Check up Parejas": 6,
- "FERTILIDAD INTEGRAL Ciudad de México|Fertility Check up Parejas": 5,
- "FERTILIDAD INTEGRAL Guadalajara|Consulta ginecológica": 5,
- "FERTILIDAD INTEGRAL Ciudad de México|Check up Ginecologico": 4,
- "FERTILIDAD INTEGRAL Ciudad de México|Fertility Check up Hombres": 4,
- "FERTILIDAD INTEGRAL Ciudad de México|Check-up SOMP": 3,
+ "FERTILIDAD INTEGRAL Ciudad de México|Consulta primera vez": 78,
+ "FERTILIDAD INTEGRAL Guadalajara|Check up Ginecologico": 30,
+ "FERTILIDAD INTEGRAL Ciudad de México|Consulta primera vez online": 25,
+ "FERTILIDAD INTEGRAL Ciudad de México|Fertility Check up Mujeres": 21,
+ "FERTILIDAD INTEGRAL Ciudad de México|Consulta primera vez online gratis": 20,
+ "FERTILIDAD INTEGRAL Guadalajara|Consulta primera vez": 19,
+ "FERTILIDAD INTEGRAL Metepec|Consulta primera vez": 19,
+ "FERTILIDAD INTEGRAL Guadalajara|Check-up SOMP": 18,
+ "FERTILIDAD INTEGRAL Guadalajara|Check up Integral": 13,
+ "FERTILIDAD INTEGRAL Ciudad de México|Consulta de Primera Vez IP's": 11,
+ "FERTILIDAD INTEGRAL Guadalajara|Fertility Check up Mujeres": 11,
+ "FERTILIDAD INTEGRAL Guadalajara|Consulta primera vez online": 7,
+ "FERTILIDAD INTEGRAL Guadalajara|Fertility Check up Parejas": 7,
+ "FERTILIDAD INTEGRAL Ciudad de México|Fertility Check up Parejas": 6,
+ "FERTILIDAD INTEGRAL Guadalajara|Consulta ginecológica": 6,
+ "FERTILIDAD INTEGRAL Ciudad de México|Check up Ginecologico": 5,
+ "FERTILIDAD INTEGRAL Ciudad de México|Fertility Check up Hombres": 5,
+ "FERTILIDAD INTEGRAL Ciudad de México|Check-up SOMP": 5,
+ "FERTILIDAD INTEGRAL Metepec|Fertility Check up Mujeres": 4,
  "FERTILIDAD INTEGRAL Ciudad de México|Asesoria catalogos": 3,
  "FERTILIDAD INTEGRAL Guadalajara|Consulta Obstetricia": 3,
- "FERTILIDAD INTEGRAL Guadalajara|Consulta primera vez online": 3,
- "FERTILIDAD INTEGRAL Metepec|Fertility Check up Mujeres": 3,
+ "FERTILIDAD INTEGRAL Metepec|Consulta primera vez online": 3,
+ "FERTILIDAD INTEGRAL Guadalajara|Fertility Check up Hombres": 2,
  "FERTILIDAD INTEGRAL Metepec|Check up Ginecologico": 2,
  "FERTILIDAD INTEGRAL Metepec|Consulta primera vez online gratis": 2,
- "FERTILIDAD INTEGRAL Metepec|Consulta primera vez online": 2,
  "FERTILIDAD INTEGRAL Metepec|Fertility Check up Parejas": 2,
  "FERTILIDAD INTEGRAL Ciudad de México|Check up Integral": 1,
  "FERTILIDAD INTEGRAL Guadalajara|Asesoria catalogos": 1,
- "FERTILIDAD INTEGRAL Guadalajara|Fertility Check up Hombres": 1,
 };
-// Noviembre PROYECTADO por concepto (corte 23-nov): cada sede suma EXACTAMENTE su proyección (CDMX 192 + GDL 120 + MTP 36 = 348);
-// por concepto = Real a la fecha + remanente repartido con la mezcla de octubre cerrado (nov-2026: reconciliado con el KPI). Se usa mientras consultasProyActiva().
+// Noviembre PROYECTADO por concepto (corte 29-nov): cada sede suma EXACTAMENTE su proyección (CDMX 194 + GDL 122 + MTP 35 = 351);
+// por concepto = Real a la fecha + remanente repartido según la agenda pendiente del lun 30-nov (nov-2026: reconciliado con el KPI). Se usa mientras consultasProyActiva().
 const CONSULTAS_NOV_PROYECTADO = {
- "FERTILIDAD INTEGRAL Ciudad de México|Consulta primera vez": 74,
- "FERTILIDAD INTEGRAL Ciudad de México|Consulta primera vez online": 34,
- "FERTILIDAD INTEGRAL Guadalajara|Check up Ginecologico": 27,
- "FERTILIDAD INTEGRAL Ciudad de México|Fertility Check up Mujeres": 25,
- "FERTILIDAD INTEGRAL Guadalajara|Check-up SOMP": 24,
+ "FERTILIDAD INTEGRAL Ciudad de México|Consulta primera vez": 83,
+ "FERTILIDAD INTEGRAL Guadalajara|Check up Ginecologico": 33,
+ "FERTILIDAD INTEGRAL Ciudad de México|Consulta primera vez online": 28,
+ "FERTILIDAD INTEGRAL Ciudad de México|Fertility Check up Mujeres": 21,
  "FERTILIDAD INTEGRAL Metepec|Consulta primera vez": 21,
- "FERTILIDAD INTEGRAL Guadalajara|Consulta primera vez": 17,
- "FERTILIDAD INTEGRAL Ciudad de México|Consulta primera vez online gratis": 16,
- "FERTILIDAD INTEGRAL Ciudad de México|Consulta de Primera Vez IP's": 14,
- "FERTILIDAD INTEGRAL Guadalajara|Fertility Check up Mujeres": 14,
- "FERTILIDAD INTEGRAL Guadalajara|Check up Integral": 12,
- "FERTILIDAD INTEGRAL Ciudad de México|Fertility Check up Parejas": 9,
- "FERTILIDAD INTEGRAL Guadalajara|Fertility Check up Parejas": 8,
- "FERTILIDAD INTEGRAL Ciudad de México|Check up Ginecologico": 7,
- "FERTILIDAD INTEGRAL Guadalajara|Consulta ginecológica": 7,
- "FERTILIDAD INTEGRAL Guadalajara|Consulta Obstetricia": 5,
- "FERTILIDAD INTEGRAL Ciudad de México|Fertility Check up Hombres": 4,
- "FERTILIDAD INTEGRAL Ciudad de México|Check-up SOMP": 4,
- "FERTILIDAD INTEGRAL Guadalajara|Consulta primera vez online": 4,
- "FERTILIDAD INTEGRAL Ciudad de México|Asesoria catalogos": 3,
- "FERTILIDAD INTEGRAL Metepec|Fertility Check up Parejas": 3,
- "FERTILIDAD INTEGRAL Metepec|Check up Ginecologico": 3,
+ "FERTILIDAD INTEGRAL Ciudad de México|Consulta primera vez online gratis": 20,
+ "FERTILIDAD INTEGRAL Guadalajara|Consulta primera vez": 20,
+ "FERTILIDAD INTEGRAL Guadalajara|Check-up SOMP": 18,
+ "FERTILIDAD INTEGRAL Ciudad de México|Consulta de Primera Vez IP's": 13,
+ "FERTILIDAD INTEGRAL Guadalajara|Check up Integral": 13,
+ "FERTILIDAD INTEGRAL Guadalajara|Fertility Check up Mujeres": 11,
+ "FERTILIDAD INTEGRAL Ciudad de México|Fertility Check up Parejas": 7,
+ "FERTILIDAD INTEGRAL Guadalajara|Consulta primera vez online": 7,
+ "FERTILIDAD INTEGRAL Guadalajara|Fertility Check up Parejas": 7,
+ "FERTILIDAD INTEGRAL Ciudad de México|Fertility Check up Hombres": 6,
+ "FERTILIDAD INTEGRAL Guadalajara|Consulta ginecológica": 6,
+ "FERTILIDAD INTEGRAL Ciudad de México|Check up Ginecologico": 5,
+ "FERTILIDAD INTEGRAL Ciudad de México|Check-up SOMP": 5,
+ "FERTILIDAD INTEGRAL Metepec|Fertility Check up Mujeres": 5,
+ "FERTILIDAD INTEGRAL Ciudad de México|Asesoria catalogos": 4,
+ "FERTILIDAD INTEGRAL Guadalajara|Consulta Obstetricia": 4,
  "FERTILIDAD INTEGRAL Metepec|Consulta primera vez online": 3,
- "FERTILIDAD INTEGRAL Metepec|Fertility Check up Mujeres": 3,
  "FERTILIDAD INTEGRAL Ciudad de México|Check up Integral": 2,
+ "FERTILIDAD INTEGRAL Guadalajara|Fertility Check up Hombres": 2,
+ "FERTILIDAD INTEGRAL Metepec|Check up Ginecologico": 2,
  "FERTILIDAD INTEGRAL Metepec|Consulta primera vez online gratis": 2,
- "FERTILIDAD INTEGRAL Guadalajara|Fertility Check up Hombres": 1,
+ "FERTILIDAD INTEGRAL Metepec|Fertility Check up Parejas": 2,
  "FERTILIDAD INTEGRAL Guadalajara|Asesoria catalogos": 1,
- "FERTILIDAD INTEGRAL Metepec|Check-up SOMP": 1,
 };
 function aplicarOverrideVRepro(rows) {
   if (ANIO_VIGENTE !== 2026) return rows;
@@ -2525,7 +2524,7 @@ function mecScopeClave() {
 function mecDatos() {
   const clave = mecScopeClave();
   const E = (typeof window !== "undefined") ? window.MEC_SEDE : null;
-  // Fuente principal: consulta directa a HubSpot por sede (data_mec.js, corte 23-nov). Si no está, se usa la hoja / respaldo (solo compañía completa).
+  // Fuente principal: consulta directa a HubSpot por sede (data_mec.js, corte 29-nov). Si no está, se usa la hoja / respaldo (solo compañía completa).
   if (E && E[clave]) {
     const leads = {}, citas = {};
     for (const g of MEC_ORDEN) {
@@ -2783,7 +2782,7 @@ function ajustarConsultasProyUI() {
     ? "<b>Proyección " + MESES_12[CONSULTAS_PROY.mes - 1] + " (" + (sc === "total" ? "total" : sc) + "): " + e.base + " consultas</b> · rango " + e.min + "–" + e.max +
       " · real al " + CONSULTAS_PROY.corte + "-" + MESES_12[CONSULTAS_PROY.mes - 1].toLowerCase() + ": " + e.piso + ". Primera proyección por ritmo (real + días hábiles equivalentes restantes × ritmo ago-oct); aún sin agenda leída. No incluye consultas fuera del grupo Primera Vez."
     : "<b>Proyección " + MESES_12[CONSULTAS_PROY.mes - 1] + " (" + (sc === "total" ? "total" : sc) + "): " + e.base + " consultas</b> · rango " + e.min + "–" + e.max +
-      " · piso " + e.piso + " (real + agenda pendiente × show rate " + CONSULTAS_PROY.showRate + "%). Corte " + CONSULTAS_PROY.corte + "-" + MESES_12[CONSULTAS_PROY.mes - 1].toLowerCase() + ". Modelo v2: real + agenda pendiente × factor de llenado por horizonte (medido en los cortes 12, 16 y 18-nov; incluye no show y agendamientos tardíos) ajustado por el flujo de citas nuevas de HubSpot; rango = remanente ×0.88 a ×1.12 (error observado en backtest). Referencia por ritmo histórico: " + CONSULTAS_PROY.m6 + " (error medio 6.9%). No incluye consultas fuera del grupo Primera Vez.";
+      " · piso " + e.piso + " (real + agenda pendiente × show rate " + CONSULTAS_PROY.showRate + "%). Corte " + CONSULTAS_PROY.corte + "-" + MESES_12[CONSULTAS_PROY.mes - 1].toLowerCase() + ". Modelo v2: real + agenda pendiente × factor de llenado por horizonte (medido en los cortes 12, 16, 18, 22 y 23-nov; incluye no show y agendamientos tardíos); al corte 29 solo queda el lunes 30-nov (agenda × 0.90); rango = remanente hasta ×1.12 (error observado en backtest). Referencia por ritmo histórico: " + CONSULTAS_PROY.m6 + " (error medio 6.9%). No incluye consultas fuera del grupo Primera Vez.";
 }
 window.ajustarConsultasProyUI = ajustarConsultasProyUI;
 
