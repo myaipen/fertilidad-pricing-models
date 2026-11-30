@@ -3022,6 +3022,9 @@ function buildConversion() {
 }
 window.buildConversion = buildConversion;
 
+// Sección Conversión (rediseño 30-nov-2026): se conservan el mapa de calor por mes de consulta y la tabla por médico;
+// se quitaron las gráficas de ≤3 meses y real-vs-esperado y la tabla de derivaciones; se agregó "Tratamientos iniciados por mes de inicio"
+// (coh[i][2] por diagonal + días de coh[i][6]). El origen consulta vs check-up requiere regenerar data_conv.js (no está guardado).
 function cvRender() {
   const ancla = document.getElementById("medicos-section");
   if (!ancla || typeof Chart === "undefined" || !window.CONV_DATA) return;
@@ -3056,6 +3059,39 @@ function cvRender() {
   const dif = espCorte ? (realV / espCorte - 1) * 100 : null;
   const tk = (S.tk.Todos || [0, 0])[1];
 
+  // ---------- tratamientos iniciados por mes de INICIO: de qué cohorte vienen y cuánto tardaron
+  // coh[i][2][k] = pacientes de la cohorte i (mes de consulta) que iniciaron k meses después;
+  // coh[i][6] = días consulta→inicio ordenados de menor a mayor (se reparten por orden entre los k).
+  const nTm = D.meses.length, tm = [];
+  for (let t = 0; t < nTm; t++) tm.push({ n: 0, lag: [0, 0, 0], d: [] });
+  S.coh.forEach((c, i) => {
+    let pos = 0;
+    for (let k = 0; k < c[2].length; k++) {
+      const n = c[2][k], t = i + k;
+      for (let j = 0; j < n; j++) { if (t < nTm) tm[t].d.push(c[6][pos + j]); }
+      if (t < nTm) { tm[t].n += n; tm[t].lag[k === 0 ? 0 : k <= 2 ? 1 : 2] += n; }
+      pos += n;
+    }
+  });
+  const labT = [], dtL = [[], [], []]; let filT = "", totN = 0, totD = [], totE = 0;
+  for (let m = 0; m < 12; m++) {
+    const t = base + m; if (t >= M.T + 2) break;
+    const real = t < M.T, o = tm[t] || { n: 0, lag: [0, 0, 0], d: [] };
+    const prom = o.d.length ? o.d.reduce((a, b) => a + b, 0) / o.d.length : null, medT = cvMediana(o.d);
+    labT.push(CV_MES[m] + (t === cierreIdx ? "*" : ""));
+    for (let q = 0; q < 3; q++) dtL[q].push(real ? o.lag[q] : null);
+    if (real) { totN += o.n; totD = totD.concat(o.d); }
+    totE += M.esp[t];
+    const sel = enV(t);
+    filT += `<tr${sel ? ' style="outline:2px solid var(--teal);outline-offset:-2px;"' : ""}><td style="font-weight:${sel ? 700 : 400};">${CV_MES[m]} ${Y}${t === cierreIdx ? ' <span style="color:var(--axis);font-size:11px;">(parcial)</span>' : (!real ? ' <span style="color:var(--axis);font-size:11px;">(pronóstico)</span>' : "")}</td>
+      <td class="num" style="font-weight:700;">${real ? cvF(o.n) : "—"}</td>
+      <td class="num" style="color:var(--axis);">${cvF(M.esp[t])}</td>
+      <td class="num" style="font-weight:700;">${prom == null ? "—" : cvF(prom)}</td><td class="num">${medT == null ? "—" : cvF(medT)}</td>
+      <td class="num">${real ? cvF(o.lag[0]) : "—"}</td><td class="num">${real ? cvF(o.lag[1]) : "—"}</td><td class="num">${real ? cvF(o.lag[2]) : "—"}</td></tr>`;
+  }
+  const totProm = totD.length ? totD.reduce((a, b) => a + b, 0) / totD.length : null;
+  filT += `<tr style="font-weight:700;border-top:2px solid var(--border);"><td>Total ${Y}</td><td class="num">${cvF(totN)}</td><td class="num" style="color:var(--axis);">${cvF(totE)}</td><td class="num">${totProm == null ? "—" : cvF(totProm)}</td><td class="num">${cvMediana(totD) == null ? "—" : cvF(cvMediana(totD))}</td><td class="num"></td><td class="num"></td><td class="num"></td></tr>`;
+
   let cont = document.getElementById("conversion-section");
   if (!cont) {
     cont = document.createElement("div");
@@ -3073,21 +3109,6 @@ function cvRender() {
     ${kpi("Días a iniciar tratamiento", med == null ? "—" : cvF(med) + ' <span style="font-size:13px;font-weight:400;color:var(--axis);">mediana</span>', media == null ? "sin conversiones todavía" : "promedio " + cvF(media) + " d · " + cvF(dias.length) + " pacientes")}
   </div>
   <div style="font-size:11.5px;color:var(--axis);margin-top:6px;">Referencia ${sedeTxt}, todas las cohortes ene-25 → corte: a 30 d <b style="color:var(--text)">${cvP(ev["30"][1])}</b> · 60 d <b style="color:var(--text)">${cvP(ev["60"][1])}</b> · 90 d <b style="color:var(--text)">${cvP(ev["90"][1])}</b> · 180 d <b style="color:var(--text)">${cvP(ev["180"][1])}</b> · mediana ${cvF(S.med)} d.</div>`;
-
-  // ---------- nota de pronóstico
-  const eN = M.esp[cierreIdx + 1], eD = M.esp[cierreIdx + 2];
-  const nota = `<b style="color:var(--text)">Cómo se calcula "esperado":</b> cada mes de consultas (cohorte) tiene una curva histórica de cuántos pacientes inician tratamiento 0, 1, 2… meses después (p. ej., ≈ ${cvP(M.pk[0] * 100)} el mismo mes, ${cvP(M.pk[1] * 100)} al mes siguiente, ${cvP(M.pk[2] * 100)} a los 2 meses). El esperado de cada mes suma lo que aportan las consultas de los meses anteriores. Para ${cvMesEtq(cierreIdx + 1)} y ${cvMesEtq(cierreIdx + 2)} (barras claras) usa solo consultas ya recibidas: ≈ <b style="color:var(--text)">${cvF(eN)}</b> y <b style="color:var(--text)">${cvF(eD)}</b> inicios${tk ? " (≈ $" + (eN * tk / 1e6).toFixed(1) + "M y $" + (eD * tk / 1e6).toFixed(1) + "M facturados en los primeros 30 d, ticket promedio $" + cvF(tk / 1000) + "K)" : ""}.`;
-
-  // ---------- gráfica 1: % que inició tratamiento a ≤3 meses, por mes de consulta del año
-  const lab1 = [], dat1 = [], col1 = [], tip1 = [];
-  for (let m = 0; m < 12; m++) {
-    const i = base + m; if (i >= S.coh.length) break;
-    const c = S.coh[i]; if (i + 3 > M.cerr || !c[1]) continue;
-    const ini = c[2][0] + c[2][1] + c[2][2] + c[2][3];
-    lab1.push(CV_MES[m]); dat1.push(+(ini / c[1] * 100).toFixed(1)); tip1.push([c[1], ini]);
-    col1.push(enV(i) ? COLORS.teal : "#9CCFC9");
-  }
-  const ejemplo = lab1.length ? `Ej.: de las <b style="color:var(--text)">${cvF(tip1[0][0])}</b> pacientes nuevas de ${lab1[0]} ${Y}, <b style="color:var(--text)">${cvF(tip1[0][1])}</b> (${cvP(dat1[0])}) ya habían iniciado tratamiento tres meses después.` : "Aún no hay meses con 3 meses de seguimiento en este año.";
 
   // ---------- heatmap solo del año seleccionado
   const KMAX = 9;
@@ -3146,66 +3167,31 @@ function cvRender() {
     <div class="section-title">Conversión: consulta de primera vez / check-up → tratamiento</div>
     <p class="section-sub">Pacientes nuevos que tuvieron su primera consulta o check-up de fertilidad y cuántos inician tratamiento (FIV, captura, vitrificación, transferencia, IIU o coito programado; la donación cuenta cuando inicia el FIV) · ${sedeTxt} · reacciona a Sede, Periodo, Mes y Año · corte ${D.corte}<br>No es el mismo conteo que «Consultas» de arriba: aquí son pacientes únicos nuevos (primera entrada de fertilidad en su historia) y se excluyen Check-up SOMP/SOP, Ginecológico, IP's, obstetricia y quien ya tenía entrada o tratamiento previo.</p>
     ${kpis}
-    <div class="grid-2" style="margin-top:14px;">
-      <div class="panel"><div class="panel-title">% de pacientes nuevas que inició tratamiento dentro de 3 meses — ${Y}</div>
-        <div class="chart-box tall"><canvas id="chart-conv-curva"></canvas></div>
-        <div style="font-size:11.5px;color:var(--axis);margin-top:6px;">Cada barra es un mes de consulta. Oscuro = periodo seleccionado. ${ejemplo}</div></div>
-      <div class="panel"><div class="panel-title">Primeros inicios de tratamiento por mes — ${Y}: real vs esperado${parcial ? " · " + etqV + ": <b>" + cvF(realV) + "</b> vs " + cvF(espCorte) + " esperados" + (dif == null ? "" : ' (<span class="' + (dif >= 0 ? "up" : "down") + '">' + (dif >= 0 ? "▲ +" : "▼ ") + dif.toFixed(0) + "%</span>)") : ""}</div>
-        <div class="chart-box tall"><canvas id="chart-conv-fwd"></canvas></div>
-        <div style="font-size:11.5px;color:var(--axis);margin-top:6px;">${nota}</div></div>
-    </div>
     <div class="panel" style="margin-top:16px;"><div class="panel-title">Pacientes nuevas por mes de consulta — ${Y}: % acumulado que ya inició tratamiento</div>
       <div class="scroll-table" style="margin-top:6px;"><table><thead><tr>${th}</tr></thead><tbody>${body}</tbody></table></div>
       <div style="font-size:11px;color:var(--axis);margin-top:8px;font-style:italic;">Cada fila = pacientes cuya primera consulta o check-up de fertilidad fue ese mes (cuenta una vez por paciente; excluye IP's, SOP/SOMP, ginecología y a quienes ya habían iniciado tratamiento antes, por eso no coincide 1:1 con la sección Consultas). "·" = ventana aún no observable. Recuadro = periodo seleccionado.</div></div>
+    <div class="panel" style="margin-top:16px;"><div class="panel-title">Tratamientos iniciados por mes de inicio — ${sedeTxt} · ${Y}: de qué consulta vienen y cuánto tardaron</div>
+      <div class="chart-box tall"><canvas id="chart-conv-ini"></canvas></div>
+      <div class="scroll-table" style="margin-top:8px;"><table><thead><tr><th>Mes de inicio</th><th class="num" style="text-align:right;">Tratamientos iniciados</th><th class="num" style="text-align:right;">Esperado</th><th class="num" style="text-align:right;">Días prom.</th><th class="num" style="text-align:right;">Mediana (d)</th><th class="num" style="text-align:right;">Consulta del mismo mes</th><th class="num" style="text-align:right;">Consulta 1–2 meses antes</th><th class="num" style="text-align:right;">Consulta 3+ meses antes</th></tr></thead><tbody>${filT}</tbody></table></div>
+      <div style="font-size:11px;color:var(--axis);margin-top:8px;font-style:italic;">Tratamiento iniciado = primer tratamiento (FIV, captura, vitrificación, transferencia, IIU o coito programado) de pacientes cuya consulta de primera vez / check-up está en la base. "Días" = de esa consulta al inicio. Los meses de inicio de 2025 solo ven consultas desde ene-25, por eso allí el tiempo promedio queda subestimado. El promedio por mes se reparte por orden de días entre los meses de espera (aproximado en los límites de mes). El tipo de la consulta de entrada (primera vez vs. check-up) no está guardado en esta base: pendiente de abrir ese corte. <b style="color:var(--text)">Esperado</b> = lo que aportan las consultas de meses anteriores según la curva histórica (≈ ${cvP(M.pk[0] * 100)} el mismo mes, ${cvP(M.pk[1] * 100)} al mes siguiente, ${cvP(M.pk[2] * 100)} a los 2 meses).${parcial ? " * Mes en curso, parcial al día " + D.dia + "." : ""}</div></div>
     <div class="panel" style="margin-top:16px;"><div class="panel-title">Por médico de la consulta — ${sedeTxt} · ${etqM}</div>
       ${avisoM ? '<div style="font-size:11.5px;color:var(--amber);margin:2px 0 6px;">' + avisoM + "</div>" : ""}
       <div class="scroll-table" style="margin-top:6px;"><table><thead><tr><th>Médico</th><th class="num" style="text-align:right;">Pacientes nuevos</th><th class="num" style="text-align:right;">Conv. 90 d (n)</th><th class="num" style="text-align:right;">Ya iniciaron</th><th class="num" style="text-align:right;">Días prom.</th><th class="num" style="text-align:right;">Mismo médico (n)</th><th class="num" style="text-align:right;">Deriva</th><th class="num" style="text-align:right;">Recibe</th></tr></thead><tbody>${fd || '<tr><td colspan="8" style="color:var(--axis);">Sin datos para este periodo</td></tr>'}</tbody></table></div>
       <div style="font-size:11px;color:var(--axis);margin-top:8px;font-style:italic;">Se atribuye al médico que dio la consulta. "Mismo médico" = % que inició tratamiento con el mismo médico${totNcv ? " (" + Math.round(totSame / totNcv * 100) + "% en este periodo)" : ""}; "Deriva" = inició con otro médico; "Recibe" = pacientes derivados que llegan a su agenda. n bajo = menos de ${MINN} consultas con 90 d de seguimiento.</div></div>
-    <div class="panel" style="margin-top:16px;"><div class="panel-title">Derivaciones más frecuentes (consulta → médico tratante) — ${sedeTxt} · ${etqM}</div>
-      <table><thead><tr><th>Consulta con</th><th>Trata</th><th class="num" style="text-align:right;">Pacientes</th></tr></thead><tbody>${matRows || '<tr><td colspan="3" style="color:var(--axis);">Sin derivaciones en este periodo</td></tr>'}</tbody></table>
-      <div style="font-size:11px;color:var(--axis);margin-top:8px;font-style:italic;">Médico tratante = médico asignado en la historia durante las 3 semanas posteriores al inicio del tratamiento.</div></div>
     <div style="font-size:11px;color:var(--axis);margin-top:8px;font-style:italic;">Primeros inicios = primer tratamiento de pacientes cuya consulta de entrada está en la base (≈1/3 de quienes inician tratamiento; el resto ya era paciente, tuvo consulta antes de 2025 o entró directo a paquete), no el total de inicios de la clínica. La historia previa a ene-2025 no está en la base. Consultas de entrada (citas terminadas) e inicios de tratamiento (cargos): vRepro hasta el ${(() => { const p = String(D.corte).split("-"); return (+p[2]) + "-" + ["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"][(+p[1]) - 1]; })()} (se reconstruye en cada corte: pueden variar ±1–3 pacientes por cohorte vs. cortes anteriores).${parcial ? " * Mes en curso, parcial al día " + D.dia + "." : ""}</div>`;
 
-  // ---------- gráfica 1: barras simples
-  let id = "chart-conv-curva";
+  // ---------- gráfica: tratamientos iniciados por mes, apilados por antigüedad de la consulta
+  const id = "chart-conv-ini";
   if (typeof destroyChart === "function") destroyChart(id);
-  let cv = document.getElementById(id);
+  const cv = document.getElementById(id);
   if (cv) {
-    const ds = { type: "bar", label: "% que inició tratamiento ≤ 3 meses", data: dat1, backgroundColor: col1, borderRadius: 0 };
-    ds._fmt = v => v.toFixed(1) + "%";
+    const ds = (lab, q, col) => ({ type: "bar", label: lab, data: dtL[q], backgroundColor: col, borderRadius: 0, stack: "a" });
     const ch = new Chart(cv.getContext("2d"), {
-      type: "bar", data: { labels: lab1, datasets: [ds] },
-      options: { responsive: true, maintainAspectRatio: false,
-        plugins: { stackedTotalLabels: false, legend: { display: false },
-          tooltip: { callbacks: { label: c => ` ${cvP(c.parsed.y)} · ${tip1[c.dataIndex][1]} de ${tip1[c.dataIndex][0]} pacientes` } } },
-        scales: { x: { grid: { display: false } }, y: { beginAtZero: true, grid: { color: "#E5E5E2" }, ticks: { callback: v => v + "%" } } } },
-    });
-    if (typeof charts !== "undefined") charts[id] = ch;
-  }
-
-  // ---------- gráfica 2: inicios real vs esperado del año
-  const lab2 = [], dReal = [], dEsp = [], dFwd = [];
-  for (let m = 0; m < 12; m++) {
-    const t = base + m; if (t >= M.T + 2) break;
-    lab2.push(CV_MES[m] + (t === cierreIdx ? "*" : ""));
-    dReal.push(t < M.T ? M.real[t] : null);
-    dFwd.push(t >= M.T ? +M.esp[t].toFixed(1) : null);
-    dEsp.push(+M.esp[t].toFixed(1));
-  }
-  id = "chart-conv-fwd";
-  if (typeof destroyChart === "function") destroyChart(id);
-  cv = document.getElementById(id);
-  if (cv) {
-    const ch = new Chart(cv.getContext("2d"), {
-      data: { labels: lab2, datasets: [
-        { type: "bar", label: "Inicios reales", data: dReal, backgroundColor: COLORS.teal, borderRadius: 0, order: 2 },
-        { type: "bar", label: "Pronóstico (consultas ya recibidas)", data: dFwd, backgroundColor: "#9CCFC9", borderColor: COLORS.teal, borderWidth: 1, borderRadius: 0, order: 2 },
-        { type: "line", label: "Esperado según consultas de meses anteriores", data: dEsp, borderColor: COLORS.amber, backgroundColor: COLORS.amber, borderWidth: 2, borderDash: [5, 4], pointRadius: 3, tension: 0.2, order: 1 },
-      ] },
+      data: { labels: labT, datasets: [ds("Consulta del mismo mes", 0, COLORS.teal), ds("Consulta 1–2 meses antes", 1, "#5FB3AA"), ds("Consulta 3+ meses antes", 2, "#BFE3DE")] },
       options: { responsive: true, maintainAspectRatio: false, interaction: { mode: "index", intersect: false },
         plugins: { stackedTotalLabels: false, legend: { position: "bottom", labels: { boxWidth: 10, boxHeight: 10, font: { size: 11 } } },
           tooltip: { callbacks: { label: c => c.parsed.y == null ? null : ` ${c.dataset.label}: ${cvF(c.parsed.y)}` } } },
-        scales: { x: { grid: { display: false } }, y: { beginAtZero: true, grid: { color: "#E5E5E2" } } } },
+        scales: { x: { stacked: true, grid: { display: false } }, y: { stacked: true, beginAtZero: true, grid: { color: "#E5E5E2" } } } },
     });
     if (typeof charts !== "undefined") charts[id] = ch;
   }
