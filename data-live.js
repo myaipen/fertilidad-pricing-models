@@ -176,6 +176,11 @@ window.MES_HIGHLIGHTS_CURADOS = MESES_12.indexOf(window.DATA.mes_actual) + 1;
 // Atenciones/Pacientes = Real, Consultas sin agenda pendiente (CONSULTAS_PROY queda inactivo porque corte != 26).
 // mesVigenteCerrado() ahora también devuelve true cuando el corte llega al último día del mes (CORTE_MES/CORTE_REAL_DIA),
 // así el mes sale cerrado aunque el calendario aún no haya cambiado de mes.
+// ACTUALIZADO 30-nov-2026: CORTE 29-nov-2026 (noviembre, 22.25 de 23.25 días hábiles equivalentes; solo queda el lun 30-nov). Cargos de vRepro del 1 al 29 nov
+// (3,299 líneas, Real MTD $17,318,469: CDMX $14.76M, GDL $2.28M, MTP $0.27M). Misma metodología del 12 al 23-nov: Base!F por sede = Real + días ponderados restantes (1.0) x (a x ritmo del mes + (1-a) x ritmo ago-oct, sin almacenamientos ni subrogación; a = 22.25/(22.25+10))
+// + cola de mantenimientos + 50% del promedio ago-oct de subrogación. Ritmo ago-oct calibrado con el corte 23 (CDMX $427K, GDL $108K, MTP $38K por día ponderado). La cola de mantenimientos se reduce de $0.35M a $0.01M: los almacenamientos se cobran sobre todo en los primeros días del mes y del 24 al 29-nov solo entraron $22K en CDMX.
+// Proyección $17.98M (CDMX $15.30M, GDL $2.38M, MTP $0.29M; bajo $17.95M sin más subrogación, alto $18.01M; con la cola de $0.35M completa serían $18.32M).
+// Atenciones: ATEN_PROY_NOV26_CORTE29. Consultas, HubSpot, médicos y conversión siguen al corte 23-nov hasta su actualización.
 // ACTUALIZADO 24-nov-2026: CORTE 23-nov-2026 (noviembre, 17.63 de 23.25 días hábiles equivalentes). Cargos de vRepro del 1 al 23 nov
 // (2,610 líneas, Real MTD $13,502,023: CDMX $11.55M, GDL $1.81M, MTP $0.15M). Misma metodología del 12, 16, 18 y 22-nov: Base!F por sede = Real + días ponderados restantes x (a x ritmo del mes + (1-a) x ritmo ago-oct, sin almacenamientos ni subrogación; a = 17.63/(17.63+10))
 // + cola de mantenimientos $0.35M + 50% del promedio ago-oct de subrogación. Proyección $17.36M (bajo $17.20M, alto $17.51M). El bloqueo de agenda de Metepec (16-20 nov) ya terminó: sin días descontados.
@@ -223,7 +228,7 @@ window.MES_HIGHLIGHTS_CURADOS = MESES_12.indexOf(window.DATA.mes_actual) + 1;
 // Atenciones = max(Real, promedio(Real/share al día 2, Real + peso restante x ritmo U3M)); Pacientes = Atenciones x ratio ago-oct.
 // Consultas: sin agenda leída para nov 3-30; proyección por RITMO (Real + peso restante x ritmo U3M por día hábil equivalente) = 299.
 // Oct queda cerrado (Real) en la columna de octubre del ranking; AJUSTE_ATEN_OCT_2026 solo aplica a octubre.
-let CORTE_REAL_DIA = 23;
+let CORTE_REAL_DIA = 29;
 const CORTE_HUBSPOT_DIA = 23; // HubSpot/mecanismos al corte 23-nov (Interesa2, fecha local del portal)
 const CORTE_MES = 11; // mes (1-12) al que corresponde CORTE_REAL_DIA
 window.getCorteRealDia = () => CORTE_REAL_DIA;
@@ -1170,6 +1175,10 @@ function buildMonthlyRealMetric(rows, anio = ANIO_VIGENTE, esAtenciones = false,
     // 7.5% y sin sesgo; la curva de máximo histórico + techo por ticket máximo daba sub-proyección). Metepec ya descuenta el bloqueo de agenda 16-20-nov.
     // Con el ingreso de subrogación aparte, el ticket sin subrogación es ~$5.2K (igual que octubre), así que el techo por ticket máximo ya no aplica este mes.
     // Pacientes = Atenciones x razón pacientes/atención (arriba). Se ignora si cambia el corte o el mes.
+    const ATEN_PROY_NOV26_CORTE29 = { CDMX: 2602, GDL: 672, MTP: 180 };
+    if (esAtenciones && anio === 2026 && MES_VIGENTE === 11 && CORTE_REAL_DIA === 29 && ATEN_PROY_NOV26_CORTE29[sede]) {
+      return Math.max(actual, ATEN_PROY_NOV26_CORTE29[sede]);
+    }
     const ATEN_PROY_NOV26_CORTE23 = { CDMX: 2629, GDL: 687, MTP: 173 };
     if (esAtenciones && anio === 2026 && MES_VIGENTE === 11 && CORTE_REAL_DIA === 23 && ATEN_PROY_NOV26_CORTE23[sede]) {
       return Math.max(actual, ATEN_PROY_NOV26_CORTE23[sede]);
