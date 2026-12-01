@@ -26,7 +26,7 @@
 // Highlights manuales. Ingresos, Atenciones, Pacientes, Servicios y Subrogación al 18-nov (cargos de vRepro; el Drive de Cargos llega al 31-oct).
 // Consultas (primera vez), No Show y ranking de consultas actualizados al 18-nov (vRepro, Primera Vez Terminada / No Asiste). HubSpot (leads, citas, cohortes, mecanismos) también al 18-nov. Conversión (data_conv.js) se refresca por separado.
 window.DATA = {
-  "corte": "29-nov-2026",
+  "corte": "30-nov-2026",
   "meses_hist": [
     "Ene",
     "Feb",
@@ -55,11 +55,11 @@ window.DATA = {
         15.2,
         16.5
       ],
-      "actual": 17.32,
-      "proy": 17.98,
-      "vsLM": 9,
-      "vsU3M": 13,
-      "nota": "NOVIEMBRE AL CORTE DEL 29-NOV (22.25 de 23.25 días ponderados; Real = $17,318,469: CDMX $14.76M, Guadalajara $2.28M y Metepec $0.27M). Proyección $17.98M (rango $17.95M–$18.01M): +9% vs octubre ($16.47M) y +13% vs el promedio ago-oct. Método (igual que los cortes del 12 al 23-nov): Real + días ponderados restantes × ritmo base + cola de mantenimientos + subrogación restante. El ritmo base es 69% el de los primeros 29 días y 31% el promedio ago-oct (mezcla con k=10), SIN los almacenamientos/renovaciones de gametos y SIN la subrogación. Cola de mantenimientos reducida de $0.35M a $0.01M: solo queda un día (lun 30-nov) y del 24 al 29-nov entraron apenas $22K de almacenamiento en CDMX; con la cola completa de $0.35M la proyección sería $18.32M. Subrogación: Real $1.93M en 29 días + 50% del promedio ago-oct por el día restante (+$28K). Pesos de días: lun–vie 1, sáb 0.55, dom 0.07; lun 16-nov (feriado) 0.7. Queda 1.0 día ponderado (lun 30-nov). Los cargos del 24 al 29-nov sumaron $3.8M (CDMX $3.37M, GDL $0.49M, MTP $0.13M), en línea con lo que proyectaba el corte 23."
+      "actual": 19.29,
+      "proy": 19.29,
+      "vsLM": 17,
+      "vsU3M": 21,
+      "nota": "NOVIEMBRE CERRADO (corte 30-nov, mes completo, sin IVA): $19,285,936 — CDMX $16.64M, Guadalajara $2.33M y Metepec $0.32M. +17% vs octubre ($16.47M) y +21% vs el promedio ago-oct. Ya no hay proyección: Proyectado = Real. Cifras re-leídas completas de vRepro (cargos del 1 al 30-nov): incluyen ediciones y bajas de líneas posteriores a cortes previos, por lo que el acumulado al 29-nov se restateó (-$0.1M, todo en CDMX: $14.66M vs $14.76M publicado) y el lunes 30-nov entró con $2.07M entre las tres sedes (CDMX $1.98M, GDL $44K, MTP $49K). Donación (paquetes Ovodonors) se separa como servicio propio: CDMX $1.03M. Pueden entrar cargos tardíos del 30-nov o ajustes de facturación en los próximos días."
     },
     "atenciones": {
       "hist": [
@@ -74,11 +74,11 @@ window.DATA = {
         3543,
         3147
       ],
-      "actual": 3299,
-      "proy": 3454,
-      "vsLM": 10,
-      "vsU3M": 6,
-      "nota": "Real al 29-nov: 3,299 líneas de cargo (CDMX 2,489, GDL 640, MTP 170; 174 son renovaciones de almacenamiento de gametos, concentradas en los primeros días). Proyección 3,454 (mezcla ritmo del mes / ritmo ago-oct con shrinkage k=10 SIN las líneas de almacenamiento; ATEN_PROY_NOV26_CORTE29): +10% vs octubre (3,147)."
+      "actual": 3574,
+      "proy": 3574,
+      "vsLM": 14,
+      "vsU3M": 9,
+      "nota": "Noviembre cerrado: 3,574 líneas de cargo (CDMX 2,717, GDL 664, MTP 193): +14% vs octubre (3,147). Atenciones = líneas de cargo por sede; sin proyección."
     },
     "pacientes": {
       "hist": [
@@ -93,11 +93,11 @@ window.DATA = {
         1323,
         962
       ],
-      "actual": 1022,
-      "proy": 1155,
-      "vsLM": 20,
-      "vsU3M": 5,
-      "nota": "Real al 29-nov: 1022 pacientes únicos (CDMX 693, GDL 257, MTP 72; suma por sede). Proyección 1,155 = atenciones proyectadas × razón pacientes/atención por sede (CDMX 0.31, GDL 0.41, MTP 0.36): +20% vs octubre (962)."
+      "actual": 1084,
+      "proy": 1084,
+      "vsLM": 13,
+      "vsU3M": -1,
+      "nota": "Noviembre cerrado: 1,084 pacientes únicos (suma por sede: CDMX 743, GDL 265, MTP 76): +13% vs octubre (962)."
     },
     "consultas": {
       "hist": [
@@ -112,12 +112,12 @@ window.DATA = {
         320,
         278
       ],
-      "real": 329,
-      "agendado": 22,
-      "proy": 351,
-      "vsLM": 26,
-      "vsU3M": 15,
-      "nota": "Real al 29-nov: 329 consultas de primera vez terminadas (CDMX 180, GDL 117, MTP 32; grupo Primera Vez completo en vRepro, incluye check-ups y consultas ginecológicas). Proyección 351: al corte 29 solo queda el lunes 30-nov (el domingo 29 casi no tiene agenda); terminadas 329 + agenda pendiente del 30-nov (CDMX 16, GDL 5, MTP 3 citas) × factor de llenado 0.90 (1 día de horizonte; incluye no show y citas del mismo día). Piso 348 (agenda × show rate de CDMX 80% supuesto conservador —85% observado—, GDL 77%, MTP 66%). Rango 348–353. +26% vs octubre (278). Referencia por ritmo histórico (MAPE 6.9%): 320. No Show 19.0% (77 inasistencias sobre 406 citas de primera vez agendadas y atendidas, del 1 al 29-nov; CDMX 31, GDL 29 y MTP 17): base de pacientes únicos del corte 23-nov (64 inasistencias únicas sobre 313) más las citas del 24 al 29-nov. Benito Juárez (Dra. Mónica Olavarria) suma 14 de las 180 de CDMX.",
+      "real": 346,
+      "agendado": 0,
+      "proy": 346,
+      "vsLM": 24,
+      "vsU3M": 14,
+      "nota": "Noviembre cerrado (30-nov): 346 consultas de primera vez terminadas (CDMX 191, GDL 121, MTP 34; grupo Primera Vez completo en vRepro, incluye check-ups y consultas ginecológicas), +24% vs octubre (278). La proyección del corte 29 era 351 (piso 348): el lunes 30-nov entraron 17 terminadas (CDMX 11, GDL 4, MTP 2) de una agenda de 24 citas; el día cerró con 4 No Asiste, 7 anuladas y 1 reasignada, por lo que el real quedó 5 por debajo de la proyección. No Show 19.0% (81 inasistencias sobre 427 citas de primera vez agendadas y atendidas, del 1 al 30-nov; CDMX 34, GDL 30 y MTP 17): se suman las del 30-nov al corte del 29; no se re-leyeron los estatus de los días anteriores. Benito Juárez (Dra. Mónica Olavarria) suma 14 de las 191 de CDMX.",
       "top_cat": "Consulta primera vez"
     },
     "noshow": {
@@ -133,7 +133,7 @@ window.DATA = {
         16.4,
         19.9
       ],
-      "actual": 19,
+      "actual": 19.0,
       "prom": 14.5,
       "deltaPts": 4.5
     }
@@ -154,11 +154,11 @@ window.DATA = {
           13.3,
           13.8
         ],
-        "actual": 14.76,
-        "proy": 15.3,
-        "vsLM": 11,
-        "vsU3M": 16,
-        "nota": "Real al 29-nov $14.76M; proyección $15.30M (+11% vs octubre, $13.80M). Incluye subrogación proyectada $1.96M (Real $1.93M + 50% del promedio ago-oct del día restante)."
+        "actual": 16.64,
+        "proy": 16.64,
+        "vsLM": 21,
+        "vsU3M": 26,
+        "nota": "Noviembre cerrado: $16.64M (+21% vs octubre, $13.80M). Subrogación $1.93M; Donación $1.03M. El lunes 30-nov aportó $1.98M."
       },
       "atenciones": {
         "hist": [
@@ -173,10 +173,10 @@ window.DATA = {
           2658,
           2394
         ],
-        "actual": 2489,
-        "proy": 2602,
-        "vsLM": 9,
-        "vsU3M": 10
+        "actual": 2717,
+        "proy": 2717,
+        "vsLM": 13,
+        "vsU3M": 14
       },
       "pacientes": {
         "hist": [
@@ -191,10 +191,10 @@ window.DATA = {
           931,
           669
         ],
-        "actual": 693,
-        "proy": 805,
-        "vsLM": 20,
-        "vsU3M": 9
+        "actual": 743,
+        "proy": 743,
+        "vsLM": 11,
+        "vsU3M": 0
       },
       "consultas": {
         "hist": [
@@ -209,13 +209,13 @@ window.DATA = {
           145,
           145
         ],
-        "real": 180,
-        "agendado": 14,
-        "proy": 194,
-        "vsLM": 34,
-        "vsU3M": 36,
+        "real": 191,
+        "agendado": 0,
+        "proy": 191,
+        "vsLM": 32,
+        "vsU3M": 34,
         "top_cat": "Consulta primera vez",
-        "top_n": 131
+        "top_n": 128
       },
       "noshow": {
         "hist": [
@@ -230,9 +230,9 @@ window.DATA = {
           13.7,
           14.7
         ],
-        "actual": 14.7,
+        "actual": 15.1,
         "prom": 12.3,
-        "deltaPts": 2.4
+        "deltaPts": 2.8
       }
     },
     "GDL": {
@@ -250,11 +250,11 @@ window.DATA = {
           1.5,
           2
         ],
-        "actual": 2.28,
-        "proy": 2.38,
-        "vsLM": 19,
-        "vsU3M": 13,
-        "nota": "Real al 29-nov $2.28M; proyección $2.38M (+19% vs octubre, $2.00M). Los cargos de GDL del 24 al 28-nov ($82K, $94K, $77K, $129K y $105K) recuperaron el ritmo de la primera mitad del mes."
+        "actual": 2.33,
+        "proy": 2.33,
+        "vsLM": 16,
+        "vsU3M": 11,
+        "nota": "Noviembre cerrado: $2.33M (+16% vs octubre, $2.00M)."
       },
       "atenciones": {
         "hist": [
@@ -269,10 +269,10 @@ window.DATA = {
           660,
           555
         ],
-        "actual": 640,
-        "proy": 672,
-        "vsLM": 21,
-        "vsU3M": 3
+        "actual": 664,
+        "proy": 664,
+        "vsLM": 20,
+        "vsU3M": 1
       },
       "pacientes": {
         "hist": [
@@ -287,10 +287,10 @@ window.DATA = {
           299,
           226
         ],
-        "actual": 257,
-        "proy": 278,
-        "vsLM": 23,
-        "vsU3M": 3
+        "actual": 265,
+        "proy": 265,
+        "vsLM": 17,
+        "vsU3M": -2
       },
       "consultas": {
         "hist": [
@@ -305,13 +305,13 @@ window.DATA = {
           123,
           108
         ],
-        "real": 117,
-        "agendado": 5,
-        "proy": 122,
-        "vsLM": 13,
-        "vsU3M": 1,
+        "real": 121,
+        "agendado": 0,
+        "proy": 121,
+        "vsLM": 12,
+        "vsU3M": 0,
         "top_cat": "Check up Ginecologico",
-        "top_n": 33
+        "top_n": 31
       },
       "noshow": {
         "hist": [
@@ -346,11 +346,11 @@ window.DATA = {
           0.4,
           0.7
         ],
-        "actual": 0.273,
-        "proy": 0.293,
-        "vsLM": -56,
-        "vsU3M": -55,
-        "nota": "Real al 29-nov $273.2K (170 líneas de cargo); proyección $293K (-56% vs octubre, $666K). El 27-nov entraron $101K en un solo día (FIV/congelación); sin ese día el ritmo de MTP sería de ~$8K por día ponderado."
+        "actual": 0.322,
+        "proy": 0.322,
+        "vsLM": -52,
+        "vsU3M": -51,
+        "nota": "Noviembre cerrado: $321.9K (193 líneas de cargo; -52% vs octubre, $666K). El 27-nov entraron $101K en un solo día (FIV/congelación)."
       },
       "atenciones": {
         "hist": [
@@ -365,10 +365,10 @@ window.DATA = {
           225,
           198
         ],
-        "actual": 170,
-        "proy": 180,
-        "vsLM": -9,
-        "vsU3M": -24
+        "actual": 193,
+        "proy": 193,
+        "vsLM": -3,
+        "vsU3M": -18
       },
       "pacientes": {
         "hist": [
@@ -383,10 +383,10 @@ window.DATA = {
           93,
           67
         ],
-        "actual": 72,
-        "proy": 72,
-        "vsLM": 7,
-        "vsU3M": -15
+        "actual": 76,
+        "proy": 76,
+        "vsLM": 13,
+        "vsU3M": -11
       },
       "consultas": {
         "hist": [
@@ -401,13 +401,13 @@ window.DATA = {
           52,
           25
         ],
-        "real": 32,
-        "agendado": 3,
-        "proy": 35,
-        "vsLM": 40,
-        "vsU3M": -15,
+        "real": 34,
+        "agendado": 0,
+        "proy": 34,
+        "vsLM": 36,
+        "vsU3M": -17,
         "top_cat": "Consulta primera vez",
-        "top_n": 26
+        "top_n": 25
       },
       "noshow": {
         "hist": [
@@ -422,9 +422,9 @@ window.DATA = {
           24.6,
           30.6
         ],
-        "actual": 34.7,
+        "actual": 33.3,
         "prom": 22.5,
-        "deltaPts": 12.2
+        "deltaPts": 10.8
       }
     }
   },
@@ -432,181 +432,181 @@ window.DATA = {
     "total": [
       {
         "nombre": "Tratamientos FIV/ICSI",
-        "valor": 4.22,
-        "vsLM": 17,
-        "vsU3M": 7
+        "valor": 4.67,
+        "vsLM": 29,
+        "vsU3M": 18
       },
       {
         "nombre": "Farmacia",
-        "valor": 3.86,
-        "vsLM": 10,
-        "vsU3M": 22
+        "valor": 4.18,
+        "vsLM": 19,
+        "vsU3M": 33
       },
       {
         "nombre": "Congelación de Gametos",
-        "valor": 3.62,
-        "vsLM": 9,
-        "vsU3M": 9
+        "valor": 3.87,
+        "vsLM": 16,
+        "vsU3M": 17
       },
       {
         "nombre": "Laboratorio",
-        "valor": 2.77,
-        "vsLM": 1,
-        "vsU3M": 8
+        "valor": 2.68,
+        "vsLM": -3,
+        "vsU3M": 5
       },
       {
         "nombre": "Subrogación",
-        "valor": 1.97,
-        "vsLM": 25,
-        "vsU3M": 50
+        "valor": 1.95,
+        "vsLM": 23,
+        "vsU3M": 48
       },
       {
         "nombre": "Donación",
-        "valor": 0.62,
-        "vsLM": -26,
-        "vsU3M": -8
+        "valor": 1.12,
+        "vsLM": 34,
+        "vsU3M": 67
       },
       {
         "nombre": "Consultas",
-        "valor": 0.44,
-        "vsLM": 14,
-        "vsU3M": -2
+        "valor": 0.43,
+        "vsLM": 10,
+        "vsU3M": -5
       },
       {
         "nombre": "Procedimientos / Quirúrgicos",
-        "valor": 0.32,
-        "vsLM": 3,
-        "vsU3M": -16
+        "valor": 0.24,
+        "vsLM": -22,
+        "vsU3M": -36
       },
       {
         "nombre": "Imágenes",
-        "valor": 0.08,
-        "vsLM": 19,
-        "vsU3M": -11
+        "valor": 0.07,
+        "vsLM": 3,
+        "vsU3M": -23
       },
       {
         "nombre": "Wellness",
         "valor": 0.04,
-        "vsLM": -27,
-        "vsU3M": 1
+        "vsLM": -22,
+        "vsU3M": 8
       },
       {
         "nombre": "Otros",
         "valor": 0.03,
-        "vsLM": 123,
-        "vsU3M": 96
+        "vsLM": 136,
+        "vsU3M": 107
       }
     ],
     "CDMX": [
       {
         "nombre": "Tratamientos FIV/ICSI",
-        "valor": 3.47,
-        "vsLM": 12,
-        "vsU3M": 5
+        "valor": 3.93,
+        "vsLM": 27,
+        "vsU3M": 19
       },
       {
         "nombre": "Farmacia",
-        "valor": 3.43,
-        "vsLM": 19,
-        "vsU3M": 32
+        "valor": 3.72,
+        "vsLM": 29,
+        "vsU3M": 43
       },
       {
         "nombre": "Congelación de Gametos",
-        "valor": 3.08,
-        "vsLM": 13,
-        "vsU3M": 16
+        "valor": 3.37,
+        "vsLM": 24,
+        "vsU3M": 26
       },
       {
         "nombre": "Laboratorio",
-        "valor": 2.25,
-        "vsLM": -6,
-        "vsU3M": 8
+        "valor": 2.16,
+        "vsLM": -10,
+        "vsU3M": 4
       },
       {
         "nombre": "Subrogación",
-        "valor": 1.96,
-        "vsLM": 23,
-        "vsU3M": 49
+        "valor": 1.93,
+        "vsLM": 22,
+        "vsU3M": 47
       },
       {
         "nombre": "Donación",
-        "valor": 0.53,
-        "vsLM": -11,
-        "vsU3M": -9
-      },
-      {
-        "nombre": "Procedimientos / Quirúrgicos",
-        "valor": 0.26,
-        "vsLM": 6,
-        "vsU3M": -16
+        "valor": 1.03,
+        "vsLM": 75,
+        "vsU3M": 79
       },
       {
         "nombre": "Consultas",
-        "valor": 0.2,
-        "vsLM": 11,
-        "vsU3M": -8
+        "valor": 0.19,
+        "vsLM": 4,
+        "vsU3M": -14
+      },
+      {
+        "nombre": "Procedimientos / Quirúrgicos",
+        "valor": 0.19,
+        "vsLM": -24,
+        "vsU3M": -39
       },
       {
         "nombre": "Imágenes",
-        "valor": 0.06,
-        "vsLM": 17,
-        "vsU3M": -18
+        "valor": 0.04,
+        "vsLM": -12,
+        "vsU3M": -38
       },
       {
         "nombre": "Otros",
         "valor": 0.03,
-        "vsLM": 479,
-        "vsU3M": 133
+        "vsLM": 529,
+        "vsU3M": 153
       },
       {
         "nombre": "Wellness",
         "valor": 0.03,
-        "vsLM": -31,
-        "vsU3M": -3
+        "vsLM": -24,
+        "vsU3M": 6
       }
     ],
     "GDL": [
       {
         "nombre": "Tratamientos FIV/ICSI",
         "valor": 0.72,
-        "vsLM": 314,
+        "vsLM": 313,
         "vsU3M": 72
       },
       {
         "nombre": "Congelación de Gametos",
-        "valor": 0.53,
-        "vsLM": -11,
-        "vsU3M": -8
+        "valor": 0.49,
+        "vsLM": -16,
+        "vsU3M": -14
       },
       {
         "nombre": "Laboratorio",
         "valor": 0.45,
-        "vsLM": 60,
-        "vsU3M": 26
+        "vsLM": 62,
+        "vsU3M": 27
       },
       {
         "nombre": "Farmacia",
-        "valor": 0.29,
-        "vsLM": -34,
-        "vsU3M": -17
+        "valor": 0.27,
+        "vsLM": -38,
+        "vsU3M": -22
       },
       {
         "nombre": "Consultas",
         "valor": 0.21,
-        "vsLM": 10,
-        "vsU3M": 1
+        "vsLM": 9,
+        "vsU3M": 0
       },
       {
         "nombre": "Donación",
         "valor": 0.09,
-        "vsLM": -62,
-        "vsU3M": -1
+        "vsLM": -64,
+        "vsU3M": -7
       },
       {
         "nombre": "Procedimientos / Quirúrgicos",
         "valor": 0.05,
-        "vsLM": -10,
-        "vsU3M": -3
+        "vsLM": -15,
+        "vsU3M": -8
       },
       {
         "nombre": "Subrogación",
@@ -617,8 +617,8 @@ window.DATA = {
       {
         "nombre": "Imágenes",
         "valor": 0.01,
-        "vsLM": -9,
-        "vsU3M": 18
+        "vsLM": 0,
+        "vsU3M": 30
       },
       {
         "nombre": "Wellness",
@@ -628,57 +628,57 @@ window.DATA = {
       },
       {
         "nombre": "Otros",
-        "valor": 0,
-        "vsLM": -90,
-        "vsU3M": -71
+        "valor": 0.0,
+        "vsLM": -100,
+        "vsU3M": -100
       }
     ],
     "MTP": [
       {
         "nombre": "Farmacia",
-        "valor": 0.15,
-        "vsLM": -30,
-        "vsU3M": -29
+        "valor": 0.19,
+        "vsLM": -12,
+        "vsU3M": -10
       },
       {
         "nombre": "Laboratorio",
         "valor": 0.06,
-        "vsLM": 2,
-        "vsU3M": -46
-      },
-      {
-        "nombre": "Tratamientos FIV/ICSI",
-        "valor": 0.04,
-        "vsLM": -90,
-        "vsU3M": -84
+        "vsLM": 7,
+        "vsU3M": -44
       },
       {
         "nombre": "Consultas",
+        "valor": 0.03,
+        "vsLM": 146,
+        "vsU3M": 41
+      },
+      {
+        "nombre": "Tratamientos FIV/ICSI",
         "valor": 0.02,
-        "vsLM": 118,
-        "vsU3M": 25
+        "vsLM": -94,
+        "vsU3M": -90
       },
       {
         "nombre": "Congelación de Gametos",
         "valor": 0.01,
-        "vsLM": -30,
-        "vsU3M": -86
+        "vsLM": -63,
+        "vsU3M": -92
       },
       {
         "nombre": "Imágenes",
         "valor": 0.01,
-        "vsLM": 400,
-        "vsU3M": 18
+        "vsLM": 600,
+        "vsU3M": 66
       },
       {
         "nombre": "Procedimientos / Quirúrgicos",
-        "valor": 0,
+        "valor": 0.0,
         "vsLM": 0,
-        "vsU3M": -92
+        "vsU3M": -100
       },
       {
         "nombre": "Wellness",
-        "valor": 0,
+        "valor": 0.0,
         "vsLM": 0,
         "vsU3M": 15
       }
@@ -686,96 +686,39 @@ window.DATA = {
   },
   "highlights": {
     "total": [
-      "Noviembre al corte del 29-nov: Real $17.32M (22.25 de 23.25 días ponderados; solo queda el lun 30-nov). Proyección $17.98M (rango $17.95M–$18.01M): +9% vs octubre ($16.47M); el corte del 23-nov decía $17.36M. CDMX aporta 85% ($15.30M), Guadalajara 13% ($2.38M) y Metepec 2% ($0.29M).",
-      "Metepec: Real $0.27M y proyección $0.29M, muy por debajo de octubre ($0.67M). Un solo día (27-nov, $101K) explica 37% del mes; sigue siendo la sede de mayor incertidumbre.",
-      "Del 24 al 29-nov se agregaron $3.99M al Real (CDMX $3.37M, GDL $0.49M, MTP $0.13M); el viernes 27-nov fue el día más fuerte ($1.39M entre las tres sedes). La subrogación de CDMX suma $1.93M en el Real.",
-      "Por servicio (proyectado): Tratamientos FIV/ICSI $4.22M, Farmacia $3.86M, Congelación de Gametos $3.62M, Laboratorio $2.77M, Subrogación $1.97M. La proyección ya casi coincide con el Real: solo se asume el lun 30-nov (1.0 día ponderado). Con la cola de mantenimientos completa de $0.35M (como en cortes previos) serían $18.32M.",
-      "Atenciones proyectadas 3,454 (+10% vs octubre) y Pacientes 1,155 (+20%). Consultas de primera vez: 329 al corte, proyección 351 (+26% vs octubre); No Show 19.0%. HubSpot (todas las sedes, Interesa2) al 29-nov: 1,684 leads y 410 citas agendadas (24% de conversión vs 26% en octubre). La sección de conversión a tratamiento (cohortes de primera consulta) sigue al corte del 23-nov (pendiente actualizar)."
+      "Noviembre cerrado (corte 30-nov): $19.29M sin IVA, +17% vs octubre ($16.47M); el corte del 29-nov proyectaba $17.98M. CDMX aporta 86% ($16.64M), Guadalajara 12% ($2.33M) y Metepec 2% ($0.32M).",
+      "El lunes 30-nov fue el día más fuerte del mes (el siguiente fue el viernes 27 con $1.39M): $2.07M entre las tres sedes, casi todo CDMX ($1.98M: FIV $0.71M, paquetes de donación Ovodonors $0.60M, Farmacia $0.30M, Congelación $0.28M). Metepec cierra en $0.32M (octubre $0.67M).",
+      "Por servicio: Tratamientos FIV/ICSI $4.67M, Farmacia $4.18M, Congelación de Gametos $3.87M, Laboratorio $2.68M, Subrogación $1.95M. Donación (Ovodonors) suma $1.12M y se muestra aparte. Subrogación de CDMX: $1.93M.",
+      "Atenciones 3,574 (+14% vs octubre) y Pacientes únicos 1,084 (+13%).",
+      "Consultas de primera vez: 346 terminadas (+24% vs octubre); No Show 19.0%. HubSpot (todas las sedes, Interesa2) al 30-nov: 1,740 leads y 429 citas agendadas (25% de conversión vs 26% en octubre). La sección de conversión a tratamiento (cohortes de primera consulta) sigue al corte del 23-nov: requiere regenerar la base paciente por paciente."
     ],
     "CDMX": [
-      "CDMX lleva $14.76M al 29-nov y proyecta $15.30M (+11% vs octubre, +16% vs U3M): Tratamientos FIV/ICSI $3.47M, Farmacia $3.43M, Congelación de Gametos $3.08M, Laboratorio $2.25M, Subrogación $1.96M.",
-      "2,489 atenciones y 693 pacientes al corte; proyección 2,602 atenciones (+9% vs octubre) y 805 pacientes (+20% vs octubre). Consultas de primera vez: 180 al corte, proyección 194 (+34% vs octubre); No Show 14.7%.",
-      "HubSpot (Interesa2) al 29-nov (Ciudad de México + Benito Juárez): 704 leads y 227 citas agendadas (32% de conversión vs 30% en octubre, con 909 leads y 270 citas). El mes en curso es parcial: los deals recientes aún no completan su ventana para agendar."
+      "CDMX cierra noviembre en $16.64M (+21% vs octubre, +26% vs U3M): Tratamientos FIV/ICSI $3.93M, Farmacia $3.72M, Congelación de Gametos $3.37M, Laboratorio $2.16M, Subrogación $1.93M.",
+      "2,717 atenciones (+13% vs octubre) y 743 pacientes (+11%). Consultas de primera vez: 191 (+32% vs octubre); No Show 15.1%.",
+      "HubSpot (Interesa2) al 30-nov (Ciudad de México + Benito Juárez): 730 leads y 235 citas agendadas (32% de conversión vs 30% en octubre, con 909 leads y 270 citas). El mes es parcial para deals recientes: aún no completan su ventana para agendar."
     ],
     "GDL": [
-      "GDL lleva $2.28M al 29-nov y proyecta $2.38M (+19% vs octubre): Tratamientos FIV/ICSI $0.72M, Congelación de Gametos $0.53M, Laboratorio $0.45M, Farmacia $0.29M, Consultas $0.21M.",
-      "640 atenciones y 257 pacientes al corte; proyección 672 atenciones y 278 pacientes. Consultas de primera vez: 117 al corte, proyección 122 (+13% vs octubre); No Show 19.9%.",
-      "HubSpot (Interesa2) al 29-nov (Guadalajara + Puerto Vallarta + Sahuayo): 638 leads y 128 citas agendadas (20% de conversión vs 23% en octubre, con 717 leads y 165 citas). Incluye ~30 leads de Facebook Lead Ads de Puerto Vallarta que HubSpot cargó con retraso en noviembre. El mes en curso es parcial."
+      "Guadalajara cierra noviembre en $2.33M (+16% vs octubre, +11% vs U3M): Tratamientos FIV/ICSI $0.72M, Congelación de Gametos $0.49M, Laboratorio $0.45M, Farmacia $0.27M, Consultas $0.21M.",
+      "664 atenciones (+20% vs octubre) y 265 pacientes (+17%). Consultas de primera vez: 121 (+12% vs octubre); No Show 19.9%.",
+      "HubSpot (Interesa2) al 30-nov (Guadalajara + Puerto Vallarta + Sahuayo): 653 leads y 134 citas agendadas (21% de conversión vs 23% en octubre, con 717 leads y 165 citas). Incluye ~30 leads de Facebook Lead Ads de Puerto Vallarta que HubSpot cargó con retraso en noviembre."
     ],
     "MTP": [
-      "Metepec lleva $273.2K al 29-nov (170 líneas) y proyecta $293K (-56% vs octubre). El 27-nov entraron $101K (37% del mes); sigue siendo la sede con mayor incertidumbre (error de backtest ~30%).",
-      "170 atenciones y 72 pacientes al corte; proyección 180 atenciones y 72 pacientes. Consultas de primera vez: 32 al corte, proyección 35 (+40% vs octubre); No Show 34.7%.",
-      "HubSpot (Interesa2) al 29-nov: 109 leads y 21 citas agendadas (19% de conversión vs 34% en octubre, con 200 leads y 67 citas). El mes en curso es parcial: los deals recientes aún no completan su ventana para agendar."
+      "Metepec cierra noviembre en $321.9K (-52% vs octubre, -51% vs U3M): Farmacia $0.19M, Laboratorio $0.06M, Consultas $0.03M, Tratamientos FIV/ICSI $0.02M, Congelación de Gametos $0.01M.",
+      "193 atenciones (-3% vs octubre) y 76 pacientes (+13%). Consultas de primera vez: 34 (+36% vs octubre); No Show 33.3%.",
+      "HubSpot (Interesa2) al 30-nov (Metepec): 113 leads y 23 citas agendadas (20% de conversión vs 34% en octubre, con 200 leads y 67 citas). El mes es parcial para deals recientes."
     ]
   },
   "consultas_ranking": {
-    "total": [
-      {
-        "nombre": "Consulta primera vez",
-        "valor": 184,
-        "vsLM": 56
-      },
-      {
-        "nombre": "Check up Ginecologico",
-        "valor": 40,
-        "vsLM": 21
-      },
-      {
-        "nombre": "Fertility Check up Mujeres",
-        "valor": 37,
-        "vsLM": -7
-      },
-      {
-        "nombre": "Check-up SOP",
-        "valor": 23,
-        "vsLM": -23
-      },
-      {
-        "nombre": "Fertility Check up Parejas",
-        "valor": 16,
-        "vsLM": 0
-      },
-      {
-        "nombre": "Check up Integral",
-        "valor": 15,
-        "vsLM": 7
-      },
-      {
-        "nombre": "Consulta de Primera Vez IP's",
-        "valor": 13,
-        "vsLM": 8
-      },
-      {
-        "nombre": "Fertility Check up Hombres",
-        "valor": 8,
-        "vsLM": 300
-      },
-      {
-        "nombre": "Consulta ginecológica",
-        "valor": 6,
-        "vsLM": 20
-      },
-      {
-        "nombre": "Asesoria catalogos",
-        "valor": 5,
-        "vsLM": 400
-      },
-      {
-        "nombre": "Consulta Obstetricia",
-        "valor": 4,
-        "vsLM": -20
-      }
-    ],
     "CDMX": [
       {
         "nombre": "Consulta primera vez",
-        "valor": 131,
-        "vsLM": 62
+        "valor": 128,
+        "vsLM": 58
       },
       {
         "nombre": "Fertility Check up Mujeres",
-        "valor": 21,
-        "vsLM": -22
+        "valor": 22,
+        "vsLM": -19
       },
       {
         "nombre": "Consulta de Primera Vez IP's",
@@ -804,8 +747,8 @@ window.DATA = {
       },
       {
         "nombre": "Asesoria catalogos",
-        "valor": 4,
-        "vsLM": 300
+        "valor": 3,
+        "vsLM": 200
       },
       {
         "nombre": "Check up Integral",
@@ -816,8 +759,8 @@ window.DATA = {
     "GDL": [
       {
         "nombre": "Check up Ginecologico",
-        "valor": 33,
-        "vsLM": 32
+        "valor": 31,
+        "vsLM": 24
       },
       {
         "nombre": "Consulta primera vez",
@@ -846,8 +789,8 @@ window.DATA = {
       },
       {
         "nombre": "Consulta ginecológica",
-        "valor": 6,
-        "vsLM": 20
+        "valor": 7,
+        "vsLM": 40
       },
       {
         "nombre": "Consulta Obstetricia",
@@ -869,8 +812,8 @@ window.DATA = {
     "MTP": [
       {
         "nombre": "Consulta primera vez",
-        "valor": 26,
-        "vsLM": 30
+        "valor": 25,
+        "vsLM": 25
       },
       {
         "nombre": "Fertility Check up Mujeres",
@@ -878,14 +821,71 @@ window.DATA = {
         "vsLM": 400
       },
       {
-        "nombre": "Fertility Check up Parejas",
+        "nombre": "Check up Ginecologico",
         "valor": 2,
         "vsLM": 100
       },
       {
-        "nombre": "Check up Ginecologico",
+        "nombre": "Fertility Check up Parejas",
         "valor": 2,
         "vsLM": 100
+      }
+    ],
+    "total": [
+      {
+        "nombre": "Consulta primera vez",
+        "valor": 180,
+        "vsLM": 53
+      },
+      {
+        "nombre": "Fertility Check up Mujeres",
+        "valor": 38,
+        "vsLM": -5
+      },
+      {
+        "nombre": "Check up Ginecologico",
+        "valor": 38,
+        "vsLM": 15
+      },
+      {
+        "nombre": "Check-up SOP",
+        "valor": 23,
+        "vsLM": -23
+      },
+      {
+        "nombre": "Fertility Check up Parejas",
+        "valor": 16,
+        "vsLM": 0
+      },
+      {
+        "nombre": "Check up Integral",
+        "valor": 15,
+        "vsLM": 7
+      },
+      {
+        "nombre": "Consulta de Primera Vez IP's",
+        "valor": 13,
+        "vsLM": 8
+      },
+      {
+        "nombre": "Fertility Check up Hombres",
+        "valor": 8,
+        "vsLM": 300
+      },
+      {
+        "nombre": "Consulta ginecológica",
+        "valor": 7,
+        "vsLM": 40
+      },
+      {
+        "nombre": "Asesoria catalogos",
+        "valor": 4,
+        "vsLM": 300
+      },
+      {
+        "nombre": "Consulta Obstetricia",
+        "valor": 4,
+        "vsLM": -20
       }
     ]
   },
@@ -903,7 +903,7 @@ window.DATA = {
         2090,
         2052
       ],
-      "actual": 1684
+      "actual": 1740
     },
     "citas": {
       "hist": [
@@ -918,7 +918,7 @@ window.DATA = {
         471,
         528
       ],
-      "actual": 410
+      "actual": 429
     },
     "conversion_pct": {
       "hist": [
@@ -933,7 +933,7 @@ window.DATA = {
         23,
         26
       ],
-      "actual": 24
+      "actual": 25
     },
     "conversion_por_sede": {
       "CDMX": {
@@ -963,7 +963,7 @@ window.DATA = {
           788,
           1000,
           909,
-          704,
+          730,
           null
         ],
         "citas": [
@@ -977,7 +977,7 @@ window.DATA = {
           187,
           227,
           270,
-          227,
+          235,
           null
         ]
       },
@@ -993,7 +993,7 @@ window.DATA = {
           25,
           19,
           23,
-          20,
+          21,
           null
         ],
         "total2026": 21,
@@ -1008,7 +1008,7 @@ window.DATA = {
           732,
           708,
           717,
-          638,
+          653,
           null
         ],
         "citas": [
@@ -1022,7 +1022,7 @@ window.DATA = {
           181,
           135,
           165,
-          128,
+          134,
           null
         ]
       },
@@ -1038,7 +1038,7 @@ window.DATA = {
           36,
           36,
           34,
-          19,
+          20,
           null
         ],
         "total2026": 31,
@@ -1053,7 +1053,7 @@ window.DATA = {
           271,
           172,
           200,
-          109,
+          113,
           null
         ],
         "citas": [
@@ -1067,7 +1067,7 @@ window.DATA = {
           97,
           62,
           67,
-          21,
+          23,
           null
         ]
       }
@@ -1155,7 +1155,7 @@ window.DATA = {
       },
       {
         "mes": "Nov-26",
-        "leads": 1684,
+        "leads": 1740,
         "m0": 21,
         "m1": 0,
         "m2": 0,
@@ -1190,7 +1190,7 @@ window.DATA = {
           3,
           92,
           15,
-          20
+          23
         ],
         "Programa Activo": [
           0,
@@ -1208,9 +1208,9 @@ window.DATA = {
       },
       "actual": {
         "Valoración": {
-          "pacientes": 20,
-          "ingreso": 46422.34,
-          "ticket": 2321.12
+          "pacientes": 23,
+          "ingreso": 50689.57,
+          "ticket": 2203.89
         },
         "Programa Activo": {
           "pacientes": 8,
@@ -1219,10 +1219,10 @@ window.DATA = {
         }
       },
       "totalPacientesYTD": {
-        "Valoración": 172,
+        "Valoración": 175,
         "Programa Activo": 38
       },
-      "ingresoYTD": 7610844.85
+      "ingresoYTD": 7615112.08
     },
     "CDMX": {
       "labels": [
@@ -1250,7 +1250,7 @@ window.DATA = {
           3,
           91,
           15,
-          19
+          22
         ],
         "Programa Activo": [
           0,
@@ -1268,8 +1268,8 @@ window.DATA = {
       },
       "actual": {
         "Valoración": {
-          "pacientes": 19,
-          "ingreso": 27025.79,
+          "pacientes": 22,
+          "ingreso": 31293.02,
           "ticket": 1422.41
         },
         "Programa Activo": {
@@ -1279,10 +1279,10 @@ window.DATA = {
         }
       },
       "totalPacientesYTD": {
-        "Valoración": 170,
+        "Valoración": 173,
         "Programa Activo": 37
       },
-      "ingresoYTD": 7555241.41
+      "ingresoYTD": 7559508.64
     },
     "GDL": {
       "labels": [
