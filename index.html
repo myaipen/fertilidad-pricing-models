@@ -1205,8 +1205,9 @@ function satBulletTotal(){
 function satDeptRows(k){
   const I = satObj(k), m = window.getMesVigente();
   if (m === I.mes_proy){
+    const _c = I.mes_en_curso, _cerr = _c && _c.dias_pond_total != null && (_c.dias_pond_total - _c.dias_pond_transcurridos) < 0.01;
     const base = k === "IECH" ? "la mezcla de departamentos del 17 al 31 de octubre" : (k === "MEDI" ? "el ritmo por ciudad (50% noviembre / 50% ago–oct) repartido por almacén según su avance" : "la mezcla promedio de departamentos ago–oct");
-    return { sub:`Proyección a cierre de ${nombreMesLargo(m)}: real al ${I.corte} + resto del mes con ${base} · ${"vs LM = contra octubre real"}`, rows: I.deptos.map(d=>({
+    return { sub: _cerr ? `Cierre de ${nombreMesLargo(m)} (mes cerrado, real al ${I.corte}) · vs LM = contra octubre real` : `Proyección a cierre de ${nombreMesLargo(m)}: real al ${I.corte} + resto del mes con ${base} · ${"vs LM = contra octubre real"}`, rows: I.deptos.map(d=>({
       nombre:d.nombre, valor:d.nov_proy, vsLM: pctOrNull(d.nov_proy, d.oct), nomLM: d.oct? d.nov_proy-d.oct : null, vsU3M:null, vsLY:null })) };
   }
   if (m === 10){
@@ -1218,6 +1219,15 @@ function iechHighlights(){
   const I = window.IECH, m = window.getMesVigente(), o = satObjIng("IECH"), out = [], mes = nombreMesLargo(m);
   if (m === I.mes_proy){
     const c = I.mes_en_curso, lm = lmOf(o.hist), ap = I.atpac;
+    if (c.dias_pond_total != null && (c.dias_pond_total - c.dias_pond_transcurridos) < 0.01){
+      const ic = I.deptos.slice().sort((x,y)=>y.nov_real-x.nov_real);
+      out.push(`Ingresos IECH (sin IVA): $${fmt(c.real,2)}M en el cierre de ${mes} (mes cerrado al ${I.corte}), ${o.vsLM>=0?'+':''}${o.vsLM}% vs octubre ($${fmt(lm,2)}M) y ${o.vsU3M>=0?'+':''}${o.vsU3M}% vs U3M.`);
+      out.push(`Mes cerrado: real = proyección (${fmt(c.dias_pond_total,1)} días ponderados, igual que octubre, que cerró en $${fmt(c.oct_mismos_dias,2)}M). El 30-nov concentró $${fmt(I.diario["2026-11-30"],2)}M (${fmt(I.diario["2026-11-30"]/c.real*100,0)}% del mes), incluyendo $0.69M facturados a Clínica Valle; el reporte incluye ventas a Clínica Valle y Fertilidad 360 (facturación cruzada no depurada).`);
+      out.push(`Por departamento: ${ic.slice(0,3).map(d=>`${d.nombre} $${fmt(d.nov_real,2)}M (${fmt(d.nov_real/c.real*100,0)}%)`).join(", ")}.`);
+      out.push(`Atenciones (líneas del detalle): ${fmt(ap.nov.real_at,0)} en el mes (${fmt((ap.nov.real_at/ap.oct.at-1)*100,0)}% vs octubre, ${fmt(ap.oct.at,0)}). Pacientes únicos (expedientes): ${fmt(ap.nov.real_pac,0)} (${fmt((ap.nov.real_pac/ap.oct.pac-1)*100,0)}% vs octubre, ${fmt(ap.oct.pac,0)}). Solo hay base de atenciones y pacientes desde octubre.`);
+      out.push(`Ene–sep vienen del modelo FI_MTY_Evolutivo_2026 (ya incluye Genevity); octubre de la hoja BASE DE DATOS FACTURADO (columna SERVICIOS) y noviembre del reporte de corte de ingresos 1–30 nov (departamentos 1–22 de la BASE, 23–30 por descripción).`);
+      return out;
+    }
     out.push(`Ingresos IECH (sin IVA): $${fmt(c.proy,2)}M proyectados a cierre de ${mes} (rango $${fmt(c.bajo,2)}M–$${fmt(c.alto,2)}M), ${o.vsLM>=0?'+':''}${o.vsLM}% vs octubre ($${fmt(lm,2)}M) y ${o.vsU3M>=0?'+':''}${o.vsU3M}% vs U3M.`);
     out.push(`Real al ${I.corte}: $${fmt(c.real,2)}M (${fmt(c.dias_pond_transcurridos,2)} de ${fmt(c.dias_pond_total,1)} días ponderados; los mismos 16 días de octubre sumaron $${fmt(c.oct_mismos_dias,2)}M, ${fmt((c.real/c.oct_mismos_dias-1)*100,0)}% más en noviembre).`);
     out.push(`Método: promedio de (A) curva de avance acumulado de octubre a igual avance ponderado ($${fmt(c.alto,2)}M) y (B) ritmo diario de noviembre mezclado con el ritmo ago–oct según avance del mes ($${fmt(c.bajo,2)}M). Días ponderados: L–V 1, sáb 0.55, dom 0, lunes 16-nov feriado 0. El rango es amplio porque octubre cargó su avance al final del mes.`);
