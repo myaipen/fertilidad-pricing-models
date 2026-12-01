@@ -1197,7 +1197,7 @@ function satBulletTotal(){
   const mes = nombreMesLargo(m), nov = act.some(k=> satObj(k).mes_proy === m);
   const frags = [tot.vsLM==null?"":`${tot.vsLM>=0?'+':''}${tot.vsLM}% vs LM`, tot.vsU3M==null?"":`${tot.vsU3M>=0?'+':''}${tot.vsU3M}% vs U3M`].filter(Boolean);
   const parts = act.map(k=> `${satName(k)} $${fmt(satObjIng(k).proy,1)}M`);
-  let t = `Ingresos totales (FI México + ${act.map(satName).join(" + ")}, sin IVA): $${fmt(tot.proy,1)}M ${nov?"proyectados a cierre de "+mes:"en "+mes}${frags.length?" ("+frags.join(", ")+")":""} — FI México $${fmt(fi.proy,1)}M + ${parts.join(" + ")}.`;
+  let t = `Ingresos totales (FI México + ${act.map(satName).join(" + ")}, sin IVA): $${fmt(tot.proy,1)}M ${nov?(act.every(k=>{const c=satObj(k).mes_en_curso; return c.dias_pond_total!=null && c.dias_pond_total-c.dias_pond_transcurridos<0.01;})?"en el cierre de "+mes+" (mes cerrado)":"proyectados a cierre de "+mes):"en "+mes}${frags.length?" ("+frags.join(", ")+")":""} — FI México $${fmt(fi.proy,1)}M + ${parts.join(" + ")}.`;
   if (nov) t += " " + act.map(k=>{ const I = satObj(k), c = I.mes_en_curso; if (c.dias_pond_total!=null && c.dias_pond_total-c.dias_pond_transcurridos<0.01) return `${satName(k)}: cierre de ${mes} $${fmt(c.real,2)}M (real al ${I.corte}, mes cerrado).`; return `${satName(k)}: real $${fmt(c.real,2)}M al ${I.corte}, proyección a cierre $${fmt(c.proy,2)}M (rango $${fmt(c.bajo,1)}M–$${fmt(c.alto,1)}M).`; }).join(" ");
   const ap = satOn("IECH") ? ` Atenciones y Pacientes incluyen IECH solo desde octubre-26 (Clínica Valle no reporta atenciones ni pacientes).` : "";
   return t + ap + ` Consultas, HubSpot, Subrogación, Conversión y Médicos son solo CDMX, GDL y Metepec.`;
@@ -1243,6 +1243,14 @@ function cmvHighlights(){
   const I = window.CMV, m = window.getMesVigente(), o = satObjIng("CMV"), out = [], mes = nombreMesLargo(m);
   if (m === I.mes_proy){
     const c = I.mes_en_curso, lm = lmOf(o.hist);
+    if (c.dias_pond_total != null && (c.dias_pond_total - c.dias_pond_transcurridos) < 0.01){
+      const e = I.deptos.find(d=>d.nombre==="Embriología"), f = I.deptos.find(d=>d.nombre==="Farmacia"), cs = I.deptos.find(d=>d.nombre==="Consultas");
+      out.push(`Ingresos Clínica Valle (sin IVA): $${fmt(c.real,2)}M en el cierre de ${mes} (mes cerrado al ${I.corte}), ${o.vsLM>=0?'+':''}${o.vsLM}% vs octubre ($${fmt(lm,2)}M) y ${o.vsU3M>=0?'+':''}${o.vsU3M}% vs U3M.`);
+      out.push(`Mes cerrado: real = proyección (${fmt(c.dias_pond_total,1)} días ponderados), del reporte mensual de ventas por producto del 1 al 30 de noviembre (Neto − descuento, sin IVA; Total General = suma del detalle).`);
+      out.push(`Embriología suma $${fmt(e.nov_real,2)}M (${fmt(e.nov_real/c.real*100,0)}% del mes; anticipo Plan Plus $230K, anticipo ICSI $115K y PGT-A embrión adicional $87K): venta concentrada en pocos paquetes. Farmacia $${fmt(f.nov_real,2)}M y Consultas $${fmt(cs.nov_real,2)}M (octubre: $${fmt(f.oct,2)}M y $${fmt(cs.oct,2)}M).`);
+      out.push(`Esta fuente no trae fechas ni pacientes: no hay serie diaria/semanal, Atenciones ni Pacientes para Clínica Valle. Ene–oct vienen del modelo FI_MTY_Evolutivo_2026 (Medicamentos histórico = Farmacia). Servicios según el segmento del propio reporte; el reporte mensual reasigna algunos productos frente a los parciales (p. ej. PGT-A pasa de Farmacia a Embriología). Posible facturación cruzada con IECH no depurada.`);
+      return out;
+    }
     out.push(`Ingresos Clínica Valle (sin IVA): $${fmt(c.proy,2)}M proyectados a cierre de ${mes} (rango $${fmt(c.bajo,2)}M–$${fmt(c.alto,2)}M), ${o.vsLM>=0?'+':''}${o.vsLM}% vs octubre ($${fmt(lm,2)}M) y ${o.vsU3M>=0?'+':''}${o.vsU3M}% vs U3M.`);
     out.push(`Real al ${I.corte}: $${fmt(c.real,2)}M (${fmt(c.dias_pond_transcurridos,2)} de ${fmt(c.dias_pond_total,1)} días ponderados), del reporte de ventas por producto (Neto − descuento, sin IVA).`);
     out.push(`Método: real + días ponderados restantes × ritmo diario (50% ritmo de noviembre / 50% ritmo ago–oct). Rango: bajo con el ritmo ago–oct y alto con el ritmo de noviembre. La mezcla del resto del mes sigue el promedio ago–oct por departamento.`);
