@@ -1181,9 +1181,9 @@ function buildMonthlyRealMetric(rows, anio = ANIO_VIGENTE, esAtenciones = false,
     // 7.5% y sin sesgo; la curva de máximo histórico + techo por ticket máximo daba sub-proyección). Metepec ya descuenta el bloqueo de agenda 16-20-nov.
     // Con el ingreso de subrogación aparte, el ticket sin subrogación es ~$5.2K (igual que octubre), así que el techo por ticket máximo ya no aplica este mes.
     // Pacientes = Atenciones x razón pacientes/atención (arriba). Se ignora si cambia el corte o el mes.
-    // DICIEMBRE 2026 (7-dic-2026, corte 6-dic): Atenciones proyectadas (v2, tras revisar el método): ritmo de los 6 primeros días x rampa de noviembre (CDMX 1.37, GDL/MTP 1.37), sin líneas de almacenamiento,
+    // DICIEMBRE 2026 (7-dic-2026, corte 6-dic): Atenciones proyectadas (v3, con cierre del laboratorio CDMX/MTP: CDMX = promedio entre ritmo al día 6 y 0.74 x atenciones de noviembre; MTP proporcional a ingresos; GDL sin cambio vs v2),
     // con factor estacional de diciembre (dic-25 vs sep–nov-25). Pacientes = Atenciones x razón (RATIO_PACIENTES_DIC26, abajo). Se ignora si cambia el corte o el mes.
-    const ATEN_PROY_DIC26_CORTE6 = { CDMX: 2292, GDL: 447, MTP: 155 };
+    const ATEN_PROY_DIC26_CORTE6 = { CDMX: 1822, GDL: 447, MTP: 130 };
     if (esAtenciones && anio === 2026 && MES_VIGENTE === 12 && CORTE_REAL_DIA === 6 && ATEN_PROY_DIC26_CORTE6[sede]) {
       return Math.max(actual, ATEN_PROY_DIC26_CORTE6[sede]);
     }
