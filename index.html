@@ -9,6 +9,7 @@
 <script src="data.js"></script>
 <script src="data_periods.js"></script>
 <script src="data-live.js"></script>
+<script src="data_clase.js"></script>
 <script src="data_iech.js"></script>
 <script src="data_cmv.js"></script>
 <script src="data_medifert.js"></script>
@@ -496,12 +497,12 @@ function mergeIngresosIech(fi){
   const proy = (fi.proy||0) + act.reduce((t,k)=> t + (satMonth(k,m)||{proy:0}).proy, 0);
   return Object.assign({}, fi, { hist, actual, proy, vsLM:pctOrNull(proy, lmOf(hist)), vsU3M:pctOrNull(proy, u3Of(hist)), vsLY:null, nomLY:null, _iech:true });
 }
-// Atenciones / Pacientes de IECH (líneas con monto / expedientes únicos): solo octubre y noviembre 2026.
+// Atenciones / Pacientes de IECH (líneas del detalle / expedientes únicos): solo octubre a diciembre 2026.
 function iechAtPacMonth(key, m){
   const I = window.IECH; if (!I || !I.atpac) return null;
   const f = key === "atenciones" ? "at" : "pac";
-  if (m === 10) { const v = I.atpac.oct[f]; return { real:v, proy:v }; }
-  if (m === I.mes_proy) return { real:I.atpac.nov["real_"+f], proy:I.atpac.nov["proy_"+f] };
+  const h = I.atpac.hist && I.atpac.hist[String(m)]; if (h) return { real:h[f], proy:h[f] };
+  if (m === I.mes_proy && I.atpac.cur) return { real:I.atpac.cur["real_"+f], proy:I.atpac.cur["proy_"+f] };
   return null;
 }
 function iechAtPacObj(key){ // serie propia de IECH: meses sin dato = null
@@ -888,7 +889,7 @@ function buildEvolutivos(){
   const pu = soloIng ? null : buildSeries("monthly", currentScope, {key:"pacientes", fineKey:"pacientes"});
   const [b1,b2] = PERIOD_BADGES[currentPeriod];
   const meta = ing ? buildMetaValuesForIngresos(ing) : null;
-  // IECH · Mes: separa Genevity (comisionable) dentro del total, solo en los meses con dato (ene–oct; nov no trae Genevity por separado)
+  // IECH · Mes: separa Genevity (comisionable) dentro del total, solo en los meses con dato (ene–oct; nov y dic no traen Genevity por separado)
   if (ing && currentScope === "IECH" && currentPeriod === "mes" && window.IECH && window.IECH.genevity_mensual && ing.labels && ing.currentIndex != null){
     const gm = window.IECH.genevity_mensual, mv = window.getMesVigente();
     ing.genevity = ing.values.map((_,i)=>{ const mn = i <= ing.currentIndex ? i+1 : mv; const g = gm[mn-1]; return (g != null && mn <= gm.length) ? g : null; });
@@ -928,6 +929,104 @@ function buildEvolutivos(){
   if (!soloIng && pu) drawEvolutivoBar("chart-pacientes", pu, v=>`${fmt(v,0)}`);
 }
 
+// ---------------------------------------------------------------- filtro Fertilidad / Ginecología (7-dic-2026, solo 2026; datos en data_clase.js)
+const CLASE_COLOR = { F: COLORS.blue, G: COLORS.teal };
+function claseActiva(){
+  return typeof window.consultasClaseDisponible === "function" && window.consultasClaseDisponible() && !!window.CONSULTAS_CLASE && !(currentPeriod === "semana" || currentPeriod === "dia");
+}
+function claseFiltroVisible(){
+  return typeof window.consultasClaseDisponible === "function" && window.consultasClaseDisponible() && !!window.CONSULTAS_CLASE;
+}
+function claseFiltroActivo(){ return claseFiltroVisible() && window.consultasClase && window.consultasClase !== "all"; }
+function setConsultasClase(v){
+  window.consultasClase = v;
+  const y = window.scrollY;
+  buildConsultas();
+  try { if (typeof ajustarConsultasProyUI === "function") ajustarConsultasProyUI(); } catch (e) { console.warn(e); }
+  try { if (typeof ajustarCierreUI === "function") ajustarCierreUI(); } catch (e) { console.warn(e); }
+  try { if (typeof ajustarRankingUI === "function") { ajustarRankingUI(); engancharRankingClick(); } } catch (e) { console.warn(e); }
+  window.scrollTo(0, y);
+}
+window.setConsultasClase = setConsultasClase;
+function claseBarHtml(){
+  if (!claseFiltroVisible()) return "";
+  const cur = window.consultasClase || "all";
+  const b = (v, t) => `<button class="tab-btn" style="padding:5px 12px; font-size:12px;${cur===v ? "background:var(--red);color:#fff;border-color:var(--red);" : ""}" onclick="setConsultasClase('${v}')">${t}</button>`;
+  return `<div class="filter-group" id="consultas-clase-bar" style="margin:2px 0 10px;"><span class="filter-label">Clase</span>${b("all","Todas")}${b("F","Fertilidad")}${b("G","Ginecología")}</div>`;
+}
+function claseSufijo(){ return claseFiltroActivo() ? ` · ${window.CLASE_NOMBRE[window.consultasClase]}` : ""; }
+// Serie por clase para el scope actual: hist (meses cerrados), cur (mes vigente real), agenda / nuevas esperadas (solo mes vigente)
+function claseSeries(s, cl){
+  const arr = window.claseRealMensual(currentScope, cl);
+  let meses = rangoHist(MES_VIGENTE); if (meses.length > s.hist.length) meses = meses.slice(meses.length - s.hist.length);
+  return { hist: meses.map(n => arr[n-1]), cur: arr[MES_VIGENTE-1], all: arr };
+}
+function claseVista(s){
+  const F = claseSeries(s, "F"), G = claseSeries(s, "G");
+  const det = window.claseProyDetalle(currentScope);
+  const tot = s.agendado || 0;
+  const one = (cl, ser, other) => {
+    if (det) return { agenda: det[cl].agenda, nuevas: det[cl].nuevas };
+    const t = ser.cur + other.cur;           // mes cerrado o sin modelo por clase: reparto proporcional al real
+    return { agenda: tot && t ? tot * ser.cur / t : 0, nuevas: 0 };
+  };
+  return { F, G, aF: one("F", F, G), aG: one("G", G, F), det };
+}
+function drawConsultasChartClase(ctx, s){
+  const cl = window.consultasClase || "all";
+  const V = claseVista(s);
+  const use = cl === "all" ? ["F","G"] : [cl];
+  let labels; const perCl = {};
+  for (const c of use){
+    const ser = V[c], ag = c === "F" ? V.aF : V.aG;
+    let real, agenda, nuevas;
+    if (currentPeriod === "mes"){
+      labels = [...D.meses_hist, D.mes_actual];
+      real = [...ser.hist, ser.cur];
+      agenda = ser.hist.map(()=>0).concat([ag.agenda]); nuevas = ser.hist.map(()=>0).concat([ag.nuevas]);
+    } else if (currentPeriod === "trimestre"){
+      real = quarterSums(ser.hist, ser.cur);
+      labels = real.map((_,i)=>"Q"+(i+1));
+      agenda = real.map(()=>0); agenda[agenda.length-1] = ag.agenda; nuevas = real.map(()=>0); nuevas[nuevas.length-1] = ag.nuevas;
+    } else {
+      const A = (typeof window.getAnioVigente === "function") ? window.getAnioVigente() : 2026;
+      labels = [`${A} (YTD)`]; real = [sum(ser.hist) + ser.cur]; agenda = [ag.agenda]; nuevas = [ag.nuevas];
+    }
+    perCl[c] = { real, agenda, nuevas };
+  }
+  const proyAct = !!V.det;
+  const datasets = [];
+  for (const c of use) datasets.push({ label: `Real — ${window.CLASE_NOMBRE[c]}`, data: perCl[c].real, backgroundColor: CLASE_COLOR[c], borderRadius:4, maxBarThickness:34, stack:"s" });
+  const n = labels.length;
+  const sumArr = k => Array.from({length:n}, (_,i)=> use.reduce((a,c)=> a + (perCl[c][k][i]||0), 0));
+  const agA = sumArr("agenda"), nuA = sumArr("nuevas");
+  if (agA.some(v=>v>0)) datasets.push({ label: proyAct ? `Agendadas × show rate ${CONSULTAS_PROY.showRate}%` : "Agendado", data: agA, backgroundColor: COLORS.pink, borderRadius:4, maxBarThickness:34, stack:"s" });
+  if (nuA.some(v=>v>0)) datasets.push({ label: "Nuevas citas esperadas", data: nuA, backgroundColor: "#EDB9CE", borderRadius:4, maxBarThickness:34, stack:"s" });
+  datasets[0]._fmt = v => fmt(v,0);
+  charts["chart-consultas-stack"] = new Chart(ctx, {
+    type:"bar",
+    data:{ labels, datasets },
+    options:{ responsive:true, maintainAspectRatio:false, layout:{padding:{top:20}},
+      plugins:{ legend:{ position:"bottom", labels:{ boxWidth:12, font:{ size:11 } } }, claseMode:true,
+        tooltip:{ callbacks:{ label:(c)=> `${c.dataset.label}: ${fmt(c.raw,0)}` } } },
+      scales:{ y:{ display:false, beginAtZero:true, grace:"20%", stacked:true }, x:{ grid:{ display:false }, stacked:true, ticks:{ font:{ size:11 } } } } },
+  });
+}
+function claseCaption(s){
+  const V = claseVista(s), cl = window.consultasClase || "all";
+  const use = cl === "all" ? ["F","G"] : [cl], N = c => window.CLASE_NOMBRE[c];
+  const realTxt = c => c === "F" ? V.F.cur : V.G.cur;
+  const realTot = use.reduce((a,c)=>a+realTxt(c),0);
+  const b = v => `<b style="color:var(--text)">${fmt(Math.round(v),0)}</b>`;
+  const desg = cl === "all" ? ` (${N("F")} ${b(V.F.cur)} · ${N("G")} ${b(V.G.cur)})` : "";
+  if (currentPeriod !== "mes") return `Real ${currentPeriod === "anio" ? "YTD" : "MTD"} por clase: ${use.map(c=>`${N(c)} ${b(c==="F"?sum(V.F.hist)+V.F.cur:sum(V.G.hist)+V.G.cur)}`).join(" · ")}. Año anterior sin separar por clase.`;
+  if (V.det){
+    const ag = use.reduce((a,c)=>a+V.det[c].agenda,0), nu = use.reduce((a,c)=>a+V.det[c].nuevas,0), pr = use.reduce((a,c)=>a+V.det[c].proy,0);
+    const prD = cl === "all" ? ` (${N("F")} ${b(V.det.F.proy)} · ${N("G")} ${b(V.det.G.proy)})` : "";
+    return `Real MTD: ${b(realTot)}${desg} · Agendadas × show rate: ${b(ag)} · Nuevas citas esperadas: ${b(nu)} · Proyección: ${b(pr)}${prD}`;
+  }
+  return `Real: ${b(realTot)}${desg}`;
+}
 // ---------------------------------------------------------------- consultas (stacked mes/trim/año, simple bar semana/día) + ranking
 function drawConsultasChart(){
   destroyChart("chart-consultas-stack");
@@ -946,6 +1045,7 @@ function drawConsultasChart(){
     return series;
   }
   const s = monthlySeries(currentScope, "consultas");
+  if (claseActiva()) return drawConsultasChartClase(ctx, s);
   let labels, real, agen;
   if (currentPeriod === "mes"){
     labels = [...D.meses_hist, D.mes_actual];
@@ -994,7 +1094,7 @@ function rankingBarLabel(r){
 }
 function drawRanking(){
   destroyChart("chart-ranking");
-  const rows = D.consultas_ranking[currentScope];
+  const rows = (claseFiltroActivo() ? window.claseRanking(currentScope, window.consultasClase, MES_VIGENTE) : D.consultas_ranking[currentScope]);
   const canvas = document.getElementById("chart-ranking");
   canvas.parentElement.style.height = `${Math.max(260, rows.length*32 + 30)}px`;
   const ctx = canvas.getContext("2d");
@@ -1006,7 +1106,12 @@ function drawRanking(){
         const r = rows[c.dataIndex];
         const pctLM = r.nuevo ? "Nuevo" : (r.vsLM===null||r.vsLM===undefined ? "—" : `${r.vsLM>=0?'+':''}${r.vsLM}% (${r.nomLM>=0?'+':''}${fmt(r.nomLM,0)}) vs LM`);
         const pctLY = (r.vsLY===null||r.vsLY===undefined) ? null : `${r.vsLY>=0?'+':''}${r.vsLY}% (${r.nomLY>=0?'+':''}${fmt(r.nomLY,0)}) vs LY`;
-        return `${c.raw} — ${pctLM}${pctLY ? " · "+pctLY : ""}`;
+        let cls = "";
+        if (!claseFiltroActivo() && claseFiltroVisible()){
+          const f = (window.claseRanking(currentScope,"F",MES_VIGENTE).find(x=>x.nombre===r.nombre)||{}).valor||0, g = (window.claseRanking(currentScope,"G",MES_VIGENTE).find(x=>x.nombre===r.nombre)||{}).valor||0;
+          cls = ` · Fertilidad ${f} / Ginecología ${g}`;
+        }
+        return `${c.raw} — ${pctLM}${pctLY ? " · "+pctLY : ""}${cls}`;
       }}}},
       scales:{ x:{ display:false, beginAtZero:true, grace:"70%" }, y:{ grid:{ display:false }, ticks:{ font:{ size:11.5 } } } } },
   });
@@ -1031,7 +1136,8 @@ function buildConsultas(){
   const [b1,b2] = fine ? PERIOD_BADGES[currentPeriod] : ["vs LM","vs U3M"];
   el.innerHTML = `
     <div class="panel">
-      <div class="panel-title">Consultas ${currentScope==='total'?'':currentScope} — ${PERIOD_LABELS[currentPeriod]}</div>
+      <div class="panel-title">Consultas ${currentScope==='total'?'':currentScope} — ${PERIOD_LABELS[currentPeriod]}${claseSufijo()}</div>
+      ${claseBarHtml()}
       <div class="panel-badges" id="consultas-badges"></div>
       <div class="chart-box tall"><canvas id="chart-consultas-stack"></canvas></div>
       <div style="font-size:11.5px; color:var(--axis); margin-top:6px;">
@@ -1040,21 +1146,39 @@ function buildConsultas(){
       </div>
     </div>
     <div class="panel">
-      <div class="panel-title">Ranking por agrupación de consulta — ${D.mes_actual} ${(typeof window.getAnioVigente==="function")?window.getAnioVigente():2026}</div>
+      <div class="panel-title">Ranking por agrupación de consulta — ${D.mes_actual} ${(typeof window.getAnioVigente==="function")?window.getAnioVigente():2026}${claseSufijo()}</div>
       <div class="chart-box tall"><canvas id="chart-ranking"></canvas></div>
     </div>
   `;
   const series = drawConsultasChart();
   const badgesEl = document.getElementById("consultas-badges");
   const intFmt = v=>fmt(v,0);
+  if (claseFiltroVisible() && !fine){
+    const capEl = document.querySelector("#consultas-section .chart-box + div");
+    if (capEl && claseActiva()) capEl.innerHTML = claseCaption(s);
+    const notaCl = document.createElement("div");
+    notaCl.id = "consultas-clase-nota"; notaCl.style.cssText = "font-size:11px; color:var(--axis); margin-top:6px;";
+    notaCl.textContent = "Fertilidad vs Ginecología (solo 2026): según concepto de la cita → motivo → historial médico del paciente → por defecto Fertilidad (Check up Integral y Check-up SOP = Ginecología). Año anterior sin separar.";
+    if (capEl) capEl.insertAdjacentElement("afterend", notaCl);
+  } else if (claseFiltroVisible() && fine){
+    const capEl = document.querySelector("#consultas-section .chart-box + div");
+    if (capEl) capEl.insertAdjacentHTML("beforeend", " · El filtro Fertilidad / Ginecología aplica al evolutivo en Mes, Trimestre y Año; el ranking sí lo respeta.");
+  }
   if (fine && series){
     badgesEl.innerHTML = `${pctBadge(series.badge1,b1,fmtSignedFn(series.nomLM,intFmt))} ${pctBadge(series.badge2,b2,fmtSignedFn(series.nomU3M,intFmt))}`;
+  } else if (currentPeriod === "mes" && claseFiltroActivo()){
+    const V = claseVista(s), c = window.consultasClase, ser = V[c], det = V.det;
+    const proyC = det ? det[c].proy : ser.cur;
+    const lm = lmOf(ser.hist), u3 = u3Of(ser.hist);
+    badgesEl.innerHTML = `${pctBadge(pctOrNull(proyC, lm),"vs LM",fmtSignedFn(proyC - lm,intFmt))} ${pctBadge(pctOrNull(proyC, u3),"vs U3M",fmtSignedFn(proyC - u3,intFmt))}`;
   } else if (currentPeriod === "mes"){
     const proy = s.real+s.agendado;
     const nomLM = proy - lmOf(s.hist), nomU3M = proy - u3Of(s.hist);
     const ns = noShowSeries(currentScope);
     const nsBadge = ns ? noShowBadge(ns.actual, ns.deltaPts) : "";
     badgesEl.innerHTML = `${pctBadge(s.vsLM,"vs LM",fmtSignedFn(nomLM,intFmt))} ${pctBadge(s.vsU3M,"vs U3M",fmtSignedFn(nomU3M,intFmt))} ${nsBadge}`;
+  } else if (claseFiltroActivo()){
+    badgesEl.innerHTML = "";
   } else if (currentPeriod === "trimestre"){
     const cq = quarterCompare(s.hist, s.real + s.agendado);
     badgesEl.innerHTML = `${pctBadge(cq.vsLQ,"vs trim. anterior",fmtSignedFn(cq.nomLQ,intFmt))} ${pctBadge(cq.vsAvg,"vs prom. trim. cerrados",fmtSignedFn(cq.nomAvg,intFmt))}`;
@@ -1202,61 +1326,65 @@ function satBulletTotal(){
   const ap = satOn("IECH") ? ` Atenciones y Pacientes incluyen IECH solo desde octubre-26 (Clínica Valle no reporta atenciones ni pacientes).` : "";
   return t + ap + ` Consultas, HubSpot, Subrogación, Conversión y Médicos son solo CDMX, GDL y Metepec.`;
 }
+function satMesCap(m){ const n = nombreMesLargo(m); return n.charAt(0).toUpperCase() + n.slice(1); }
+function satDeptHist(d, m){ const v = d.hist ? d.hist[m-1] : null; return v == null ? null : v; }
+function satCerrado(I){ const c = I.mes_en_curso; return !!(c && c.dias_pond_total != null && (c.dias_pond_total - c.dias_pond_transcurridos) < 0.01); }
+function satRitmoTxt(I, nom){ const c = I.mes_en_curso; return `real + días ponderados restantes × ritmo diario (${fmt((c.peso_ritmo_mes||0)*100,0)}% ritmo de ${nom} $${fmt(c.ritmo_cur,3)}M/día + ${fmt((1-(c.peso_ritmo_mes||0))*100,0)}% ritmo ${c.prev3_label||"sep–nov"} $${fmt(c.ritmo_prev3,3)}M/día; el peso del ritmo del mes crece con los días transcurridos). Rango: bajo = el menor de los dos ritmos, alto = el mayor`; }
 function satDeptRows(k){
-  const I = satObj(k), m = window.getMesVigente();
+  const I = satObj(k), m = window.getMesVigente(), pn = nombreMesLargo(m-1);
   if (m === I.mes_proy){
-    const _c = I.mes_en_curso, _cerr = _c && _c.dias_pond_total != null && (_c.dias_pond_total - _c.dias_pond_transcurridos) < 0.01;
-    const base = k === "IECH" ? "la mezcla de departamentos del 17 al 31 de octubre" : (k === "MEDI" ? "el ritmo por ciudad (50% noviembre / 50% ago–oct) repartido por almacén según su avance" : "la mezcla promedio de departamentos ago–oct");
-    return { sub: _cerr ? `Cierre de ${nombreMesLargo(m)} (mes cerrado, real al ${I.corte}) · vs LM = contra octubre real` : `Proyección a cierre de ${nombreMesLargo(m)}: real al ${I.corte} + resto del mes con ${base} · ${"vs LM = contra octubre real"}`, rows: I.deptos.map(d=>({
-      nombre:d.nombre, valor:d.nov_proy, vsLM: pctOrNull(d.nov_proy, d.oct), nomLM: d.oct? d.nov_proy-d.oct : null, vsU3M:null, vsLY:null })) };
+    const _cerr = satCerrado(I), c = I.mes_en_curso;
+    const base = k === "MEDI" ? `el ritmo por ciudad (${fmt((c.peso_ritmo_mes||0)*100,0)}% ${nombreMesLargo(m)} / resto ${c.prev3_label||"sep–nov"}) repartido por almacén según su avance` : "la mezcla de departamentos de octubre y noviembre";
+    return { sub: _cerr ? `Cierre de ${nombreMesLargo(m)} (mes cerrado, real al ${I.corte}) · vs LM = contra ${pn} real` : `Proyección a cierre de ${nombreMesLargo(m)}: real al ${I.corte} + resto del mes con ${base} · vs LM = contra ${pn} real`, rows: I.deptos.map(d=>{
+      const pv = satDeptHist(d, m-1);
+      return { nombre:d.nombre, valor:d.cur_proy, vsLM: pctOrNull(d.cur_proy, pv), nomLM: pv ? d.cur_proy-pv : null, vsU3M:null, vsLY:null };
+    }) };
   }
-  if (m === 10){
-    return { sub:"Octubre real (sin IVA)", rows: I.deptos.map(d=>({ nombre:d.nombre, valor:d.oct, vsLM:null, vsU3M:null, vsLY:null })) };
+  if (I.deptos.some(d=>satDeptHist(d, m) != null)){
+    return { sub:`${satMesCap(m)} real (sin IVA)`, rows: I.deptos.map(d=>{ const v = satDeptHist(d, m) || 0, pv = satDeptHist(d, m-1);
+      return { nombre:d.nombre, valor:v, vsLM: pv ? pctOrNull(v, pv) : null, nomLM: pv ? v-pv : null, vsU3M:null, vsLY:null }; }) };
   }
-  return { sub:"Sin desglose por departamento para este mes (solo octubre y noviembre traen departamentos)", rows:[] };
+  return { sub:"Sin desglose por departamento para este mes (solo octubre, noviembre y diciembre traen departamentos)", rows:[] };
 }
 function iechHighlights(){
-  const I = window.IECH, m = window.getMesVigente(), o = satObjIng("IECH"), out = [], mes = nombreMesLargo(m);
+  const I = window.IECH, m = window.getMesVigente(), o = satObjIng("IECH"), out = [], mes = nombreMesLargo(m), pn = nombreMesLargo(m-1);
   if (m === I.mes_proy){
-    const c = I.mes_en_curso, lm = lmOf(o.hist), ap = I.atpac;
-    if (c.dias_pond_total != null && (c.dias_pond_total - c.dias_pond_transcurridos) < 0.01){
-      const ic = I.deptos.slice().sort((x,y)=>y.nov_real-x.nov_real);
-      out.push(`Ingresos IECH (sin IVA): $${fmt(c.real,2)}M en el cierre de ${mes} (mes cerrado al ${I.corte}), ${o.vsLM>=0?'+':''}${o.vsLM}% vs octubre ($${fmt(lm,2)}M) y ${o.vsU3M>=0?'+':''}${o.vsU3M}% vs U3M.`);
-      out.push(`Mes cerrado: real = proyección (${fmt(c.dias_pond_total,1)} días ponderados, igual que octubre, que cerró en $${fmt(c.oct_mismos_dias,2)}M). El 30-nov concentró $${fmt(I.diario["2026-11-30"],2)}M (${fmt(I.diario["2026-11-30"]/c.real*100,0)}% del mes), incluyendo $0.69M facturados a Clínica Valle; el reporte incluye ventas a Clínica Valle y Fertilidad 360 (facturación cruzada no depurada).`);
-      out.push(`Por departamento: ${ic.slice(0,3).map(d=>`${d.nombre} $${fmt(d.nov_real,2)}M (${fmt(d.nov_real/c.real*100,0)}%)`).join(", ")}.`);
-      out.push(`Atenciones (líneas del detalle): ${fmt(ap.nov.real_at,0)} en el mes (${fmt((ap.nov.real_at/ap.oct.at-1)*100,0)}% vs octubre, ${fmt(ap.oct.at,0)}). Pacientes únicos (expedientes): ${fmt(ap.nov.real_pac,0)} (${fmt((ap.nov.real_pac/ap.oct.pac-1)*100,0)}% vs octubre, ${fmt(ap.oct.pac,0)}). Solo hay base de atenciones y pacientes desde octubre.`);
-      out.push(`Ene–sep vienen del modelo FI_MTY_Evolutivo_2026 (ya incluye Genevity); octubre de la hoja BASE DE DATOS FACTURADO (columna SERVICIOS) y noviembre del reporte de corte de ingresos 1–30 nov (departamentos 1–22 de la BASE, 23–30 por descripción).`);
+    const c = I.mes_en_curso, lm = lmOf(o.hist), ap = I.atpac, ac = ap.cur, ah = ap.hist[String(m-1)];
+    const vs = `${o.vsLM>=0?'+':''}${o.vsLM}% vs ${pn} ($${fmt(lm,2)}M) y ${o.vsU3M>=0?'+':''}${o.vsU3M}% vs U3M`;
+    const top = I.deptos.slice().sort((x,y)=>y.cur_real-x.cur_real);
+    if (satCerrado(I)){
+      out.push(`Ingresos IECH (sin IVA): $${fmt(c.real,2)}M en el cierre de ${mes} (mes cerrado al ${I.corte}), ${vs}.`);
+      out.push(`Mes cerrado: real = proyección (${fmt(c.dias_pond_total,1)} días ponderados). Por departamento: ${top.slice(0,3).map(d=>`${d.nombre} $${fmt(d.cur_real,2)}M (${fmt(d.cur_real/c.real*100,0)}%)`).join(", ")}. El reporte incluye ventas a Clínica Valle y Fertilidad 360 (facturación cruzada no depurada).`);
+      out.push(`Atenciones (líneas del detalle): ${fmt(ac.real_at,0)} en el mes (${fmt((ac.real_at/ah.at-1)*100,0)}% vs ${pn}, ${fmt(ah.at,0)}). Pacientes únicos (expedientes): ${fmt(ac.real_pac,0)} (${fmt((ac.real_pac/ah.pac-1)*100,0)}% vs ${pn}, ${fmt(ah.pac,0)}). Solo hay base de atenciones y pacientes desde octubre.`);
       return out;
     }
-    out.push(`Ingresos IECH (sin IVA): $${fmt(c.proy,2)}M proyectados a cierre de ${mes} (rango $${fmt(c.bajo,2)}M–$${fmt(c.alto,2)}M), ${o.vsLM>=0?'+':''}${o.vsLM}% vs octubre ($${fmt(lm,2)}M) y ${o.vsU3M>=0?'+':''}${o.vsU3M}% vs U3M.`);
-    out.push(`Real al ${I.corte}: $${fmt(c.real,2)}M (${fmt(c.dias_pond_transcurridos,2)} de ${fmt(c.dias_pond_total,1)} días ponderados; los mismos 16 días de octubre sumaron $${fmt(c.oct_mismos_dias,2)}M, ${fmt((c.real/c.oct_mismos_dias-1)*100,0)}% más en noviembre).`);
-    out.push(`Método: promedio de (A) curva de avance acumulado de octubre a igual avance ponderado ($${fmt(c.alto,2)}M) y (B) ritmo diario de noviembre mezclado con el ritmo ago–oct según avance del mes ($${fmt(c.bajo,2)}M). Días ponderados: L–V 1, sáb 0.55, dom 0, lunes 16-nov feriado 0. El rango es amplio porque octubre cargó su avance al final del mes.`);
-    out.push(`Embriología es ${fmt(I.deptos[0].nov_proy/c.proy*100,0)}% de la proyección ($${fmt(I.deptos[0].nov_proy,2)}M); el resto del mes se reparte con la mezcla del 17 al 31 de octubre.`);
-    out.push(`Atenciones (líneas con monto): ${fmt(ap.nov.real_at,0)} al corte y ${fmt(ap.nov.proy_at,0)} proyectadas (${fmt((ap.nov.proy_at/ap.oct.at-1)*100,0)}% vs octubre, ${fmt(ap.oct.at,0)}). Pacientes únicos (expedientes): ${fmt(ap.nov.real_pac,0)} al corte y ${fmt(ap.nov.proy_pac,0)} proyectados (${fmt((ap.nov.proy_pac/ap.oct.pac-1)*100,0)}% vs octubre, ${fmt(ap.oct.pac,0)}), con la razón pacientes/atención de octubre. Solo hay base de atenciones y pacientes desde octubre.`);
-    out.push(`Ene–sep vienen del modelo FI_MTY_Evolutivo_2026 (ya incluye Genevity); octubre y noviembre de la hoja BASE DE DATOS FACTURADO (columna SERVICIOS; octubre difiere $0.02M del modelo).`);
+    out.push(`Ingresos IECH (sin IVA): $${fmt(c.proy,2)}M proyectados a cierre de ${mes} (rango $${fmt(c.bajo,2)}M–$${fmt(c.alto,2)}M), ${vs}.`);
+    out.push(`Real al ${I.corte}: $${fmt(c.real,2)}M (${fmt(c.dias_pond_transcurridos,2)} de ${fmt(c.dias_pond_total,1)} días ponderados; los mismos días de ${pn} sumaron $${fmt(c.prev_mismos_dias,2)}M, ${fmt((c.real/c.prev_mismos_dias-1)*100,0)}% más en ${mes}). Embriología concentra $${fmt(top[0].cur_real,2)}M (${fmt(top[0].cur_real/c.real*100,0)}% del real), con paquetes de alto monto: el ritmo de la primera semana puede no sostenerse.`);
+    out.push(`Método: ${satRitmoTxt(I, mes)}. Días ponderados: ${I.nota_pesos||"L–V 1, sáb 0.55, dom 0"}. Riesgo: la segunda quincena de diciembre (vacaciones y cierre de año) puede bajar el ritmo; no hay base diaria de diciembre 2025 para calibrarlo.`);
+    out.push(`Embriología es ${fmt(I.deptos[0].cur_proy/c.proy*100,0)}% de la proyección ($${fmt(I.deptos[0].cur_proy,2)}M); el resto del mes se reparte con la mezcla de departamentos de octubre y noviembre.`);
+    out.push(`Atenciones (líneas del detalle): ${fmt(ac.real_at,0)} al corte y ${fmt(ac.proy_at,0)} proyectadas (${fmt((ac.proy_at/ah.at-1)*100,0)}% vs ${pn}, ${fmt(ah.at,0)}). Pacientes únicos (expedientes): ${fmt(ac.real_pac,0)} al corte y ${fmt(ac.proy_pac,0)} proyectados (${fmt((ac.proy_pac/ah.pac-1)*100,0)}% vs ${pn}, ${fmt(ah.pac,0)}), con la razón pacientes/atención de ${pn}. Solo hay base de atenciones y pacientes desde octubre.`);
+    out.push(`Ene–sep vienen del modelo FI_MTY_Evolutivo_2026 (ya incluye Genevity); octubre y noviembre de la hoja BASE DE DATOS FACTURADO y del reporte de corte de ingresos nov (1–30); diciembre del reporte de corte de ingresos 1–6 dic (suma de MONTO sin IVA).`);
   } else {
     out.push(`Ingresos IECH (sin IVA) en ${mes}: $${fmt(o.proy,2)}M${o.vsLM==null?"":` (${o.vsLM>=0?'+':''}${o.vsLM}% vs LM)`}.`);
   }
   return out;
 }
 function cmvHighlights(){
-  const I = window.CMV, m = window.getMesVigente(), o = satObjIng("CMV"), out = [], mes = nombreMesLargo(m);
+  const I = window.CMV, m = window.getMesVigente(), o = satObjIng("CMV"), out = [], mes = nombreMesLargo(m), pn = nombreMesLargo(m-1);
   if (m === I.mes_proy){
     const c = I.mes_en_curso, lm = lmOf(o.hist);
-    if (c.dias_pond_total != null && (c.dias_pond_total - c.dias_pond_transcurridos) < 0.01){
-      const e = I.deptos.find(d=>d.nombre==="Embriología"), f = I.deptos.find(d=>d.nombre==="Farmacia"), cs = I.deptos.find(d=>d.nombre==="Consultas");
-      out.push(`Ingresos Clínica Valle (sin IVA): $${fmt(c.real,2)}M en el cierre de ${mes} (mes cerrado al ${I.corte}), ${o.vsLM>=0?'+':''}${o.vsLM}% vs octubre ($${fmt(lm,2)}M) y ${o.vsU3M>=0?'+':''}${o.vsU3M}% vs U3M.`);
-      out.push(`Mes cerrado: real = proyección (${fmt(c.dias_pond_total,1)} días ponderados), del reporte mensual de ventas por producto del 1 al 30 de noviembre (Neto − descuento, sin IVA; Total General = suma del detalle).`);
-      out.push(`Embriología suma $${fmt(e.nov_real,2)}M (${fmt(e.nov_real/c.real*100,0)}% del mes; anticipo Plan Plus $230K, anticipo ICSI $115K y PGT-A embrión adicional $87K): venta concentrada en pocos paquetes. Farmacia $${fmt(f.nov_real,2)}M y Consultas $${fmt(cs.nov_real,2)}M (octubre: $${fmt(f.oct,2)}M y $${fmt(cs.oct,2)}M).`);
-      out.push(`Esta fuente no trae fechas ni pacientes: no hay serie diaria/semanal, Atenciones ni Pacientes para Clínica Valle. Ene–oct vienen del modelo FI_MTY_Evolutivo_2026 (Medicamentos histórico = Farmacia). Servicios según el segmento del propio reporte; el reporte mensual reasigna algunos productos frente a los parciales (p. ej. PGT-A pasa de Farmacia a Embriología). Posible facturación cruzada con IECH no depurada.`);
-      return out;
+    const vs = `${o.vsLM>=0?'+':''}${o.vsLM}% vs ${pn} ($${fmt(lm,2)}M) y ${o.vsU3M>=0?'+':''}${o.vsU3M}% vs U3M`;
+    const e = I.deptos.find(d=>d.nombre==="Embriología"), f = I.deptos.find(d=>d.nombre==="Farmacia"), cs = I.deptos.find(d=>d.nombre==="Consultas");
+    if (satCerrado(I)){
+      out.push(`Ingresos Clínica Valle (sin IVA): $${fmt(c.real,2)}M en el cierre de ${mes} (mes cerrado al ${I.corte}), ${vs}.`);
+      out.push(`Mes cerrado: real = proyección (${fmt(c.dias_pond_total,1)} días ponderados), del reporte mensual de ventas por producto (Neto − descuento, sin IVA; Total General = suma del detalle).`);
+    } else {
+      out.push(`Ingresos Clínica Valle (sin IVA): $${fmt(c.proy,2)}M proyectados a cierre de ${mes} (rango $${fmt(c.bajo,2)}M–$${fmt(c.alto,2)}M), ${vs}.`);
+      out.push(`Real al ${I.corte}: $${fmt(c.real,2)}M (${fmt(c.dias_pond_transcurridos,2)} de ${fmt(c.dias_pond_total,1)} días ponderados), del reporte de ventas por producto (Neto − descuento, sin IVA).`);
+      out.push(`Método: ${satRitmoTxt(I, mes)}. La mezcla del resto del mes sigue el promedio octubre–noviembre por departamento. Días ponderados: ${I.nota_pesos||"L–V 1, sáb 0.55, dom 0"}.`);
     }
-    out.push(`Ingresos Clínica Valle (sin IVA): $${fmt(c.proy,2)}M proyectados a cierre de ${mes} (rango $${fmt(c.bajo,2)}M–$${fmt(c.alto,2)}M), ${o.vsLM>=0?'+':''}${o.vsLM}% vs octubre ($${fmt(lm,2)}M) y ${o.vsU3M>=0?'+':''}${o.vsU3M}% vs U3M.`);
-    out.push(`Real al ${I.corte}: $${fmt(c.real,2)}M (${fmt(c.dias_pond_transcurridos,2)} de ${fmt(c.dias_pond_total,1)} días ponderados), del reporte de ventas por producto (Neto − descuento, sin IVA).`);
-    out.push(`Método: real + días ponderados restantes × ritmo diario (50% ritmo de noviembre / 50% ritmo ago–oct). Rango: bajo con el ritmo ago–oct y alto con el ritmo de noviembre. La mezcla del resto del mes sigue el promedio ago–oct por departamento.`);
-    const e = I.deptos.find(d=>d.nombre==="Embriología"), f = I.deptos.find(d=>d.nombre==="Farmacia");
-    if (f) out.push(`Farmacia suma $${fmt(f.nov_real,2)}M al corte (octubre completo $${fmt(f.oct,2)}M), e incluye PGT-A embrión adicional ($87K) porque así lo clasifica el reporte. Embriología suma $${fmt(e.nov_real,2)}M (anticipo ICSI $115K y anticipo Plan Plus $52K): venta concentrada en pocos paquetes, no un ritmo diario estable.`);
-    out.push(`Esta fuente no trae fechas ni pacientes: no hay serie diaria/semanal, Atenciones ni Pacientes para Clínica Valle. Ene–oct vienen del modelo FI_MTY_Evolutivo_2026 (Medicamentos histórico = Farmacia). Servicios según la clasificación producto → departamento de Clínica Valle (columna Servicio del reporte). En el reporte del 17–22 se toma la suma del detalle: su Total General trae $31K más por una factura sustituida que no se duplica. Posible facturación cruzada con IECH no depurada.`);
+    if (e && f && cs) out.push(`Al corte, Embriología suma $${fmt(e.cur_real,2)}M (${fmt(e.cur_real/c.real*100,0)}% del real; RESTO PLAN PLUS $105K en un solo paquete), Farmacia $${fmt(f.cur_real,2)}M y Consultas $${fmt(cs.cur_real,2)}M (${pn}: Embriología $${fmt(satDeptHist(e,m-1)||0,2)}M, Farmacia $${fmt(satDeptHist(f,m-1)||0,2)}M, Consultas $${fmt(satDeptHist(cs,m-1)||0,2)}M). Una venta grande mueve el mes: revisar recurrencia.`);
+    out.push(`Esta fuente no trae fechas ni pacientes: no hay serie diaria/semanal, Atenciones ni Pacientes para Clínica Valle. Ene–oct vienen del modelo FI_MTY_Evolutivo_2026 (Medicamentos histórico = Farmacia). Servicios según el segmento del propio reporte (HONORARIOS MÉDICOS se clasifica en Cirugía ambulatoria). Posible facturación cruzada con IECH no depurada.`);
   } else {
     out.push(`Ingresos Clínica Valle (sin IVA) en ${mes}: $${fmt(o.proy,2)}M${o.vsLM==null?"":` (${o.vsLM>=0?'+':''}${o.vsLM}% vs LM)`}.`);
   }
@@ -1286,21 +1414,21 @@ function mediFarmaciaRows(rows){
   return [...main.slice(0,k+1), sub, ...main.slice(k+1)];
 }
 function medifertBulletTotal(){
-  const I = window.MEDI, c = I.mes_en_curso, m = window.getMesVigente(), o = satObjIng("MEDI");
+  const I = window.MEDI, c = I.mes_en_curso, m = window.getMesVigente(), o = satObjIng("MEDI"), pn = nombreMesLargo(m-1);
   if (m !== I.mes_proy) return `Farmacia › Medifert (sin IVA, neto de ventas a IECH, Clínica Valle y Fertilidad 360) en ${nombreMesLargo(m)}: $${fmt(o.proy,2)}M.`;
-  const _cerr = (c.dias_pond_total-c.dias_pond_transcurridos) < 0.01;
-  return `Farmacia › Medifert: $${fmt(c.proy,2)}M ${_cerr ? "en el cierre de "+nombreMesLargo(m)+" (mes cerrado al "+I.corte+")" : "proyectados a cierre de "+nombreMesLargo(m)+" (real $"+fmt(c.real,2)+"M al "+I.corte+"; rango $"+fmt(c.bajo,1)+"M–$"+fmt(c.alto,1)+"M)"}, ${o.vsLM>=0?'+':''}${o.vsLM}% vs octubre. Es ${fmt(c.proy/(c.proy+(D.servicios.total.find(r=>r.nombre==="Farmacia")||{valor:0}).valor)*100,0)}% de Farmacia consolidada; sin IVA y neto de ventas a IECH, Clínica Valle y Fertilidad 360 para no duplicar ingreso.`;
+  const _cerr = satCerrado(I);
+  return `Farmacia › Medifert: $${fmt(c.proy,2)}M ${_cerr ? "en el cierre de "+nombreMesLargo(m)+" (mes cerrado al "+I.corte+")" : "proyectados a cierre de "+nombreMesLargo(m)+" (real $"+fmt(c.real,2)+"M al "+I.corte+"; rango $"+fmt(c.bajo,1)+"M–$"+fmt(c.alto,1)+"M)"}, ${o.vsLM>=0?'+':''}${o.vsLM}% vs ${pn}. Es ${fmt(c.proy/(c.proy+(D.servicios.total.find(r=>r.nombre==="Farmacia")||{valor:0}).valor)*100,0)}% de Farmacia consolidada; sin IVA y neto de ventas a IECH, Clínica Valle y Fertilidad 360 para no duplicar ingreso.`;
 }
 function medifertHighlights(){
-  const I = window.MEDI, m = window.getMesVigente(), o = satObjIng("MEDI"), out = [], mes = nombreMesLargo(m);
+  const I = window.MEDI, m = window.getMesVigente(), o = satObjIng("MEDI"), out = [], mes = nombreMesLargo(m), pn = nombreMesLargo(m-1);
   if (m === I.mes_proy){
-    const c = I.mes_en_curso, lm = lmOf(o.hist), b = I.bruto, cd = I.ciudad;
-    const cerr = (c.dias_pond_total-c.dias_pond_transcurridos) < 0.01;
-    out.push(`Ingresos Medifert (Farmacia › Medifert, sin IVA, neto de intercompañía): $${fmt(c.proy,2)}M ${cerr ? "en el cierre de "+mes+" (mes cerrado)" : "proyectados a cierre de "+mes+" (rango $"+fmt(c.bajo,2)+"M–$"+fmt(c.alto,2)+"M)"}, ${o.vsLM>=0?'+':''}${o.vsLM}% vs octubre ($${fmt(lm,2)}M) y ${o.vsU3M>=0?'+':''}${o.vsU3M}% vs U3M.`);
+    const c = I.mes_en_curso, lm = lmOf(o.hist), b = I.bruto, cd = I.ciudad, cerr = satCerrado(I);
+    out.push(`Ingresos Medifert (Farmacia › Medifert, sin IVA, neto de intercompañía): $${fmt(c.proy,2)}M ${cerr ? "en el cierre de "+mes+" (mes cerrado)" : "proyectados a cierre de "+mes+" (rango $"+fmt(c.bajo,2)+"M–$"+fmt(c.alto,2)+"M)"}, ${o.vsLM>=0?'+':''}${o.vsLM}% vs ${pn} ($${fmt(lm,2)}M) y ${o.vsU3M>=0?'+':''}${o.vsU3M}% vs U3M.`);
     out.push(`Real al ${I.corte}: $${fmt(c.real,2)}M neto = $${fmt(b.real,2)}M facturado sin IVA − $${fmt(b.a_iech,2)}M a IECH − $${fmt(b.a_valle,2)}M a Clínica Valle − $${fmt(b.a_f360||0,2)}M a Fertilidad 360 (${fmt(b.facturas,0)} facturas; el importe es "sin impuestos", el IVA va aparte y solo grava ~2% de la venta).`);
-    out.push(cerr ? `Mes cerrado: real = cierre, sin proyección. Ritmo diario ponderado de noviembre $${fmt(c.ritmo_nov,3)}M/día vs $${fmt(c.ritmo_ago_oct,3)}M/día de ago–oct (${fmt((c.ritmo_nov/c.ritmo_ago_oct-1)*100,0)}% más). Días ponderados: L–V 1, sáb 0.5, dom 0.075, lunes 16-nov feriado 0.4.` : `Método: real + días ponderados restantes (${fmt(c.dias_pond_total-c.dias_pond_transcurridos,2)}) × ritmo diario (50% ritmo de noviembre $${fmt(c.ritmo_nov,3)}M/día · 50% ritmo ago–oct $${fmt(c.ritmo_ago_oct,3)}M/día). Días ponderados: L–V 1, sáb 0.5, dom 0.075, lunes 16-nov feriado 0.4. Rango: bajo = ritmo ago–oct, alto = ritmo de noviembre.`);
-    out.push(`CDMX ${cerr?"cerró con":"lleva"} $${fmt(cd.CDMX.real,2)}M ${cerr?"":"al corte (proy. $"+fmt(cd.CDMX.proy,2)+"M) "}vs ~$1.8–2.3M mensual ago–oct y Monterrey $${fmt(cd.MTY.real,2)}M ${cerr?"":"(proy. $"+fmt(cd.MTY.proy,2)+"M) "}vs $${fmt(cd.MTY.oct,2)}M en octubre. Las ventas a Fertilidad 360 ($${fmt(I.f360,2)}M en ${I.f360_facturas||0} facturas, ${fmt(I.bruto.real?I.f360/I.bruto.real*100:0,0)}% de la venta bruta del mes) se tratan como intercompañía y quedan fuera del ingreso Medifert (histórico incluido).`);
-    out.push(`Todo se reporta dentro de Farmacia, subclasificación «Medifert». Ene–nov vienen de la base Medifert_Base_Venta_2026 (Odoo + CFDI histórico), neta de ventas a IECH, Clínica Valle y Fertilidad 360. La fuente no trae pacientes ni atenciones: solo Ingresos.`);
+    out.push(cerr ? `Mes cerrado: real = cierre, sin proyección. Ritmo diario ponderado de ${mes} $${fmt(c.ritmo_cur,3)}M/día vs $${fmt(c.ritmo_prev3,3)}M/día de ${c.prev3_label||"sep–nov"} (${fmt((c.ritmo_cur/c.ritmo_prev3-1)*100,0)}% ${c.ritmo_cur>=c.ritmo_prev3?"más":"menos"}). Días ponderados: ${(I.pesos&&I.pesos.nota)||""}.` : `Método: ${satRitmoTxt(I, mes)}. Días ponderados: ${(I.pesos&&I.pesos.nota)||""}. Quedan ${fmt(c.dias_pond_total-c.dias_pond_transcurridos,2)} de ${fmt(c.dias_pond_total,2)}; el mes mismo periodo de ${pn} (1–${I.det.cut_dia}) sumó $${fmt(c.prev_mismos_dias,2)}M.`);
+    const hCd = I.ciudad_hist.CDMX.slice(-3), avC = hCd.reduce((x,y)=>x+y,0)/hCd.length;
+    out.push(`CDMX ${cerr?"cerró con":"lleva"} $${fmt(cd.CDMX.real,2)}M ${cerr?"":"al corte (proy. $"+fmt(cd.CDMX.proy,2)+"M) "}vs $${fmt(avC,1)}M mensual promedio ${c.prev3_label||"sep–nov"} y Monterrey $${fmt(cd.MTY.real,2)}M ${cerr?"":"(proy. $"+fmt(cd.MTY.proy,2)+"M) "}vs $${fmt(cd.MTY.prev,2)}M en ${pn}. Las ventas a Fertilidad 360 ($${fmt(I.f360,2)}M en ${I.f360_facturas||0} facturas, ${fmt(I.bruto.real?I.f360/I.bruto.real*100:0,0)}% de la venta bruta del mes) se tratan como intercompañía y quedan fuera del ingreso Medifert (histórico incluido).`);
+    out.push(`Todo se reporta dentro de Farmacia, subclasificación «Medifert». Ene–${mes.slice(0,3)} vienen de la base Medifert_Base_Venta_2026 (Odoo + CFDI histórico), neta de ventas a IECH, Clínica Valle y Fertilidad 360. La fuente no trae pacientes ni atenciones: solo Ingresos.`);
   } else {
     out.push(`Ingresos Medifert (sin IVA, neto de intercompañía) en ${mes}: $${fmt(o.proy,2)}M${o.vsLM==null?"":` (${o.vsLM>=0?'+':''}${o.vsLM}% vs LM)`}.`);
   }
@@ -1398,7 +1526,7 @@ function openConceptModal(servKey, servNombre){
     conceptModalRows = conceptModalRows.map(r=> Object.assign({}, r, { subclas: "FI México (farmacia clínica)" }));
     [["Monterrey","MTY"],["CDMX","CDMX"]].forEach(([nm,k])=>{
       const m = I.ciudad[k];
-      conceptModalRows.push({ subclas:"Medifert", subclas2:null, concepto:"Medifert "+nm+" (neto de IECH, Clínica Valle y Fertilidad 360)", ago:m.real*1e6, jul:m.oct*1e6, count:m.facturas, uds:0, _medi:true, _pace:(m.real*1e6)/(avM < 0.999 ? avM : 1) });
+      conceptModalRows.push({ subclas:"Medifert", subclas2:null, concepto:"Medifert "+nm+" (neto de IECH, Clínica Valle y Fertilidad 360)", ago:m.real*1e6, jul:m.prev*1e6, count:m.facturas, uds:0, _medi:true, _pace:(m.real*1e6)/(avM < 0.999 ? avM : 1) });
     });
     conceptModalParcial = conceptModalParcial || avM < 0.999;
   }
@@ -2004,10 +2132,10 @@ function mediCityObj(c){
   return { hist, actual:real, proy, vsLM:pctOrNull(proy, lmOf(hist)), vsU3M:pctOrNull(proy, u3Of(hist)), vsLY:null, nomLY:null };
 }
 const MEDI_CIUDAD_NOM = { CDMX:"CDMX", MTY:"Monterrey" };
-function mediCmp(m){ // comparador: noviembre parcial vs octubre mismos días; otros meses vs mes anterior
-  return m === 11 ? { lbl:`vs oct (1–${window.MEDI.det.cut_dia})`, mode:"oct22" } : (m > 1 ? { lbl:"vs mes ant.", mode:"prev" } : { lbl:"vs mes ant.", mode:null });
+function mediCmp(m){ // comparador: mes en curso (parcial) vs mes anterior en los mismos días; otros meses vs mes anterior completo
+  return m === window.MEDI.mes_proy ? { lbl:`vs ${nombreMesLargo(m-1).slice(0,3)} (1–${window.MEDI.det.cut_dia})`, mode:"mtd" } : (m > 1 ? { lbl:"vs mes ant.", mode:"prev" } : { lbl:"vs mes ant.", mode:null });
 }
-function mediPrev(arr, oct22, m){ const c = mediCmp(m); return c.mode === "oct22" ? (oct22 || 0) : (c.mode === "prev" ? (arr[m-2] || 0) : null); }
+function mediPrev(arr, mtd, m){ const c = mediCmp(m); return c.mode === "mtd" ? (mtd || 0) : (c.mode === "prev" ? (arr[m-2] || 0) : null); }
 function mediDeltaCell(cur, prev){
   if (prev == null) return '<span style="color:var(--axis);">—</span>';
   if (!(prev > 0)) return cur > 0 ? '<span style="color:var(--axis); font-weight:700;">Nuevo</span>' : '<span style="color:var(--axis);">—</span>';
@@ -2019,7 +2147,7 @@ function mediTable(head, rowsHtml, foot){
 // --- clic en fila (medicamento / cliente / intercompañía) -> evolutivo mensual de su venta
 let _mediSer = {};
 function mediReg(key, title, arr, o22, scope){ _mediSer[key] = {title, arr, o22: o22 == null ? null : o22, scope}; return key; }
-function mediSum(arrs){ const out = []; for (let i=0;i<11;i++) out.push(arrs.reduce((t,a)=>t+((a&&a[i])||0),0)); return out; }
+function mediSum(arrs){ const out = []; for (let i=0;i<window.MEDI.det.meses;i++) out.push(arrs.reduce((t,a)=>t+((a&&a[i])||0),0)); return out; }
 function mediClickTr(key, inner){ return `<tr class="medi-click" data-ms="${String(key).replace(/"/g,'&quot;')}">${inner}</tr>`; }
 const MEDI_HINT = '<span class="drill-hint" title="Clic para ver el evolutivo mensual" style="white-space:nowrap; font-size:13px; opacity:.8;">›</span>';
 function mediDestroyEvo(){ Object.keys(charts).forEach(k=>{ if (k.indexOf("medi-evo-") === 0) destroyChart(k); }); }
@@ -2028,11 +2156,11 @@ function mediToggleEvo(tr){
   const next = tr.nextElementSibling;
   if (next && next.classList.contains("medi-evo-row")){ const cv = next.querySelector("canvas"); if (cv) destroyChart(cv.id); next.remove(); tr.classList.remove("medi-open"); return; }
   const S = _mediSer[tr.getAttribute("data-ms")]; if (!S) return;
-  const I = window.MEDI, parcial = I.mes_proy === 11, arr = S.arr.slice(0, 11);
+  const I = window.MEDI, nM = I.det.meses, parcial = I.mes_proy === nM, arr = S.arr.slice(0, nM);
   const labels = MESES_12.slice(0, arr.length).map((l,i)=> (parcial && i === arr.length-1) ? l + "*" : l);
   const id = "medi-evo-" + (++_mediEvoN);
-  const avg = (arr[7]+arr[8]+arr[9])/3, last = arr[arr.length-1], ytd = arr.reduce((t,v)=>t+v,0);
-  const cap = `${parcial ? "* "+nombreMesLargo(11)+" parcial al "+I.corte+" (real, sin proyección)." : ""} Total ene–${labels[labels.length-1].replace("*","").toLowerCase()}: $${fmt(ytd,2)}M · prom. ago–oct: $${fmt(avg,2)}M${S.o22!=null ? " · oct 1–"+window.MEDI.det.cut_dia+": $"+fmt(S.o22,2)+"M" : ""}.`;
+  const _n3 = parcial ? arr.length-1 : arr.length, avg = (arr[_n3-3]+arr[_n3-2]+arr[_n3-1])/3, last = arr[arr.length-1], ytd = arr.reduce((t,v)=>t+v,0);
+  const cap = `${parcial ? "* "+nombreMesLargo(nM)+" parcial al "+I.corte+" (real, sin proyección)." : ""} Total ene–${labels[labels.length-1].replace("*","").toLowerCase()}: $${fmt(ytd,2)}M · prom. ${nombreMesLargo(_n3-2).slice(0,3)}–${nombreMesLargo(_n3).slice(0,3)}: $${fmt(avg,2)}M${S.o22!=null ? " · "+nombreMesLargo(nM-1).slice(0,3)+" 1–"+window.MEDI.det.cut_dia+": $"+fmt(S.o22,2)+"M" : ""}.`;
   const row = document.createElement("tr"); row.className = "medi-evo-row";
   row.innerHTML = `<td colspan="${tr.children.length}"><div class="medi-evo-title">${S.title} — evolutivo mensual 2026 · MDP</div><div style="position:relative; height:170px;"><canvas id="${id}"></canvas></div><div class="section-sub" style="margin:6px 0 0;">${cap}</div></td>`;
   tr.after(row); tr.classList.add("medi-open");
@@ -2051,7 +2179,7 @@ document.addEventListener("click", e=>{
   mediToggleEvo(tr);
 });
 function mediFamRows(c, m, topN){
-  const D_ = window.MEDI.det, obj = D_.fam[c], o22 = D_.fam_oct22[c];
+  const D_ = window.MEDI.det, obj = D_.fam[c], o22 = D_.fam_prev[c];
   const all = Object.keys(obj).map(k=>({k, cur:obj[k][m-1], prev:mediPrev(obj[k], o22[k], m)}));
   const rows = all.filter(r=>r.cur>0.0005).sort((a,b)=>b.cur-a.cur);
   const tot = all.reduce((t,r)=>t+r.cur,0), totPrev = all.reduce((t,r)=>t+(r.prev||0),0), cmp = mediCmp(m);
@@ -2059,13 +2187,13 @@ function mediFamRows(c, m, topN){
   const top = rows.slice(0,topN), rest = rows.slice(topN);
   const cn = MEDI_CIUDAD_NOM[c];
   let html = top.map(r=>mediClickTr(mediReg(`fam|${c}|${r.k}`, `${cn} · ${r.k}`, obj[r.k], o22[r.k]), `<td>${r.k} ${MEDI_HINT}</td><td class="num">${fmt(r.cur,2)}</td><td class="num">${fmt(r.cur/tot*100,0)}%</td><td class="num">${mediDeltaCell(r.cur,r.prev)}</td>`)).join("");
-  if (rest.length){ const rc = rest.reduce((t,r)=>t+r.cur,0), rp = rest.reduce((t,r)=>t+(r.prev||0),0); html += mediClickTr(mediReg(`fam|${c}|otras`, `${cn} · Otras familias (${rest.length})`, mediSum(rest.map(r=>obj[r.k])), cmp.mode==="oct22"?rp:null), `<td>Otras familias (${rest.length}) ${MEDI_HINT}</td><td class="num">${fmt(rc,2)}</td><td class="num">${fmt(rc/tot*100,0)}%</td><td class="num">${mediDeltaCell(rc, cmp.mode?rp:null)}</td>`); }
+  if (rest.length){ const rc = rest.reduce((t,r)=>t+r.cur,0), rp = rest.reduce((t,r)=>t+(r.prev||0),0); html += mediClickTr(mediReg(`fam|${c}|otras`, `${cn} · Otras familias (${rest.length})`, mediSum(rest.map(r=>obj[r.k])), cmp.mode==="mtd"?rp:null), `<td>Otras familias (${rest.length}) ${MEDI_HINT}</td><td class="num">${fmt(rc,2)}</td><td class="num">${fmt(rc/tot*100,0)}%</td><td class="num">${mediDeltaCell(rc, cmp.mode?rp:null)}</td>`); }
   if (adj.length && Math.abs(adjCur) > 0.004) html += `<tr><td>Ajustes y notas de crédito</td><td class="num">${fmt(adjCur,2)}</td><td class="num">${fmt(adjCur/tot*100,0)}%</td><td class="num"><span style="color:var(--axis);">—</span></td></tr>`;
-  const foot = mediClickTr(mediReg(`fam|${c}|total`, `Total ${cn}`, mediSum(Object.keys(obj).map(k=>obj[k])), cmp.mode==="oct22"?totPrev:null), `<td style="font-weight:700;">Total ${cn} ${MEDI_HINT}</td><td class="num" style="font-weight:700;">${fmt(tot,2)}</td><td class="num" style="font-weight:700;">100%</td><td class="num" style="font-weight:700;">${mediDeltaCell(tot, cmp.mode?totPrev:null)}</td>`);
+  const foot = mediClickTr(mediReg(`fam|${c}|total`, `Total ${cn}`, mediSum(Object.keys(obj).map(k=>obj[k])), cmp.mode==="mtd"?totPrev:null), `<td style="font-weight:700;">Total ${cn} ${MEDI_HINT}</td><td class="num" style="font-weight:700;">${fmt(tot,2)}</td><td class="num" style="font-weight:700;">100%</td><td class="num" style="font-weight:700;">${mediDeltaCell(tot, cmp.mode?totPrev:null)}</td>`);
   return mediTable(["Medicamento (familia)","MDP","% mezcla",cmp.lbl], html, foot);
 }
 function mediCanalRows(c, m){
-  const D_ = window.MEDI.det, obj = D_.canal[c], o22 = D_.canal_oct22[c], mg = D_.margen, cmp = mediCmp(m);
+  const D_ = window.MEDI.det, obj = D_.canal[c], o22 = D_.canal_prev[c], mg = D_.margen, cmp = mediCmp(m);
   const rows = Object.keys(obj).map(k=>({k, cur:obj[k][m-1], prev:mediPrev(obj[k], o22[k], m)})).filter(r=>r.cur>0.0005).sort((a,b)=>b.cur-a.cur);
   const tot = rows.reduce((t,r)=>t+r.cur,0), totPrev = rows.reduce((t,r)=>t+(r.prev||0),0);
   const html = rows.map(r=>{
@@ -2081,14 +2209,14 @@ function mediSegPanel(){
   const cmp = mediCmp(m), parcial = m === I.mes_proy;
   const segKeys = ["Paciente final","Mostrador (público general)","B2B (clínicas y distribuidores)"];
   const segRows = segKeys.map(k=>{
-    const cur = ["CDMX","MTY"].map(c=> (D_.seg[c][k]||[])[m-1]||0), prev = cmp.mode ? ["CDMX","MTY"].map(c=> mediPrev(D_.seg[c][k]||[], (D_.seg_oct22[c]||{})[k], m)) : [null,null];
+    const cur = ["CDMX","MTY"].map(c=> (D_.seg[c][k]||[])[m-1]||0), prev = cmp.mode ? ["CDMX","MTY"].map(c=> mediPrev(D_.seg[c][k]||[], (D_.seg_prev[c]||{})[k], m)) : [null,null];
     const t = cur[0]+cur[1], p = cmp.mode ? (prev[0]||0)+(prev[1]||0) : null;
     return {k, cur, t, p};
   });
   const segTot = segRows.reduce((a,r)=>a+r.t,0);
   const segHtml = segRows.map(r=>`<tr><td>${r.k}</td><td class="num">${fmt(r.cur[0],2)}</td><td class="num">${fmt(r.cur[1],2)}</td><td class="num">${fmt(r.t,2)}</td><td class="num">${segTot?fmt(r.t/segTot*100,0):0}%</td><td class="num">${mediDeltaCell(r.t,r.p)}</td></tr>`).join("");
   return `<div class="panel-title">Segmento de cliente · MDP</div>
-      <div class="section-sub" style="margin:0 0 8px;">Venta neta sin IVA de ${nombreMesLargo(m)}${parcial ? " al "+I.corte : ""} (real, sin proyección) · ${parcial ? "comparativo contra octubre 1–"+window.MEDI.det.cut_dia : "comparativo contra el mes anterior"}</div>
+      <div class="section-sub" style="margin:0 0 8px;">Venta neta sin IVA de ${nombreMesLargo(m)}${parcial ? " al "+I.corte : ""} (real, sin proyección) · ${parcial ? "comparativo contra "+nombreMesLargo(m-1)+" 1–"+window.MEDI.det.cut_dia : "comparativo contra el mes anterior"}</div>
       ${mediTable(["Segmento","CDMX","Monterrey","Total","% mezcla",cmp.lbl], segHtml)}`;
 }
 function buildMediDetalle(){
@@ -2096,22 +2224,22 @@ function buildMediDetalle(){
   mediDestroyEvo(); _mediSer = {};
   if (!(currentScope === "MEDI" && satOn("MEDI") && window.MEDI && window.MEDI.det)){ el.innerHTML = ""; return; }
   const I = window.MEDI, D_ = I.det, m = window.getMesVigente(), mes = nombreMesLargo(m), cmp = mediCmp(m);
-  if (m < 1 || m > D_.meses){ el.innerHTML = `<div class="section-title">Medifert — detalle por ciudad</div><p class="section-sub">Sin detalle para este mes (la base cubre enero–noviembre 2026).</p>`; return; }
+  if (m < 1 || m > D_.meses){ el.innerHTML = `<div class="section-title">Medifert — detalle por ciudad</div><p class="section-sub">Sin detalle para este mes (la base cubre enero–${nombreMesLargo(D_.meses)} 2026).</p>`; return; }
   const parcial = m === I.mes_proy, corte = parcial ? ` al ${I.corte}` : "";
-  const sub = `Ventas netas sin IVA (excluye IECH, Clínica Valle y Fertilidad 360) de ${mes}${corte}. ${parcial ? "Los comparativos son contra octubre en los mismos días (1–${window.MEDI.det.cut_dia}) para no comparar un mes parcial contra uno completo." : "Comparativos contra el mes anterior."} Clic en un medicamento, cliente o fila de intercompañía (›) para ver el evolutivo mensual de su venta.`;
+  const sub = `Ventas netas sin IVA (excluye IECH, Clínica Valle y Fertilidad 360) de ${mes}${corte}. ${parcial ? `Los comparativos son contra ${nombreMesLargo(m-1)} en los mismos días (1–${D_.cut_dia}) para no comparar un mes parcial contra uno completo.` : "Comparativos contra el mes anterior."} Clic en un medicamento, cliente o fila de intercompañía (›) para ver el evolutivo mensual de su venta.`;
   const cityPanel = c => `<div class="panel">
       <div class="panel-title">${MEDI_CIUDAD_NOM[c]} — Medicamentos más vendidos (familia) · MDP</div>
       ${mediFamRows(c, m, 8)}
     </div>`;
   // Clientes B2B
-  const cliRows = D_.clientes.map(c=>({n:c.nombre, pl:c.plaza, cur:c.m[m-1]||0, prev:mediPrev(c.m, c.oct22, m), avg:(c.m[7]+c.m[8]+c.m[9])/3, arr:c.m, o22:c.oct22})).filter(r=>r.cur>0||r.avg>0).sort((a,b)=>b.cur-a.cur);
+  const cliRows = D_.clientes.map(c=>({n:c.nombre, pl:c.plaza, cur:c.m[m-1]||0, prev:mediPrev(c.m, c.prev, m), avg:(c.m[D_.meses-4]+c.m[D_.meses-3]+c.m[D_.meses-2])/3, arr:c.m, o22:c.prev})).filter(r=>r.cur>0||r.avg>0).sort((a,b)=>b.cur-a.cur);
   const netoM = (I.ciudad_hist.CDMX[m-1]!=null ? I.ciudad_hist.CDMX[m-1]+I.ciudad_hist.MTY[m-1] : I.mes_en_curso.real);
   const cliHtml = cliRows.map(r=>mediClickTr(mediReg(`cli|${r.n}`, r.n, r.arr, r.o22), `<td>${r.n} ${MEDI_HINT}</td><td class="num">${r.pl==="CDMX"?"CDMX":"MTY"}</td><td class="num">${fmt(r.cur,2)}</td><td class="num">${netoM?fmt(r.cur/netoM*100,0):0}%</td><td class="num">${mediDeltaCell(r.cur,r.prev)}</td><td class="num">${fmt(r.avg,2)}</td>`)).join("");
   // Volumen
   const volCol = c=>{
     const v = D_.vol[c], f = v.facturas[m-1], p = v.pacientes[m-1], vta = (I.ciudad_hist[c][m-1]!=null ? I.ciudad_hist[c][m-1] : I.ciudad[c].real),
-          fp = cmp.mode==="oct22" ? v.facturas_oct22 : (cmp.mode==="prev" ? v.facturas[m-2] : null), pp = cmp.mode==="oct22" ? v.pacientes_oct22 : (cmp.mode==="prev" ? v.pacientes[m-2] : null);
-    const vp = cmp.mode==="oct22" ? v.venta_oct22 : (cmp.mode==="prev" ? (I.ciudad_hist[c][m-2]||0) : null), tk = f ? vta*1e6/f : 0, tkp = (fp && vp!=null) ? vp*1e6/fp : null;
+          fp = cmp.mode==="mtd" ? v.facturas_prev : (cmp.mode==="prev" ? v.facturas[m-2] : null), pp = cmp.mode==="mtd" ? v.pacientes_prev : (cmp.mode==="prev" ? v.pacientes[m-2] : null);
+    const vp = cmp.mode==="mtd" ? v.venta_prev : (cmp.mode==="prev" ? (I.ciudad_hist[c][m-2]||0) : null), tk = f ? vta*1e6/f : 0, tkp = (fp && vp!=null) ? vp*1e6/fp : null;
     const d = (a,b)=> (b>0) ? miniPct((a/b-1)*100, fmtSignedFn(a-b, x=>fmt(x,0))) : '<span style="color:var(--axis);">—</span>';
     return { f, p, tk, df: fp!=null ? d(f,fp) : '<span style="color:var(--axis);">—</span>', dp: pp!=null ? d(p,pp) : '<span style="color:var(--axis);">—</span>', dt: tkp ? miniPct((tk/tkp-1)*100) : '<span style="color:var(--axis);">—</span>' };
   };
@@ -2127,12 +2255,12 @@ function buildMediDetalle(){
     <p class="section-sub">${sub}</p>
     <div class="grid-2" style="grid-template-columns:1fr 1fr; align-items:start;">${cityPanel("CDMX")}${cityPanel("MTY")}</div>
     <div style="margin-top:16px;">
-      <div class="panel"><div class="panel-title">Clientes B2B principales (top 8 del año) · MDP</div>${mediTable(["Cliente","Ciudad",mes,`% del neto`,cmp.lbl,"Prom. ago–oct"], cliHtml)}
+      <div class="panel"><div class="panel-title">Clientes B2B principales (top 8 del año) · MDP</div>${mediTable(["Cliente","Ciudad",mes,`% del neto`,cmp.lbl,`Prom. ${nombreMesLargo(D_.meses-3).slice(0,3)}–${nombreMesLargo(D_.meses-1).slice(0,3)}`], cliHtml)}
         <div class="section-sub" style="margin:8px 0 0;">Solo instituciones y distribuidores del segmento B2B; el neto es la venta Medifert de ${mes} sin intercompañía. Un cliente grande mueve la proyección: revisar su recurrencia.</div></div>
     </div>
     <div class="grid-2" style="grid-template-columns:1fr 1fr; margin-top:16px; align-items:start;">
       <div class="panel"><div class="panel-title">Volumen y ticket</div>${mediTable(["Indicador","CDMX",cmp.lbl,"Monterrey",cmp.lbl], volHtml)}</div>
-      <div class="panel"><div class="panel-title">Intercompañía (fuera del total, solo monitoreo) · MDP</div>${mediTable(["Cliente",mes,cmp.lbl], icRow("IECH (Obispado)", ic.iech, ic.iech_oct22)+icRow("Clínica Valle (CMV)", ic.valle, ic.valle_oct22)+(ic.f360 ? icRow("Fertilidad 360", ic.f360, ic.f360_oct22) : ""), mediClickTr(mediReg("ic|total", "Total intercompañía", mediSum([ic.iech, ic.valle, ic.f360]), null), `<td style="font-weight:700;">Total intercompañía ${MEDI_HINT}</td><td class="num" style="font-weight:700;">${fmt(icTot,2)}</td><td class="num" style="font-weight:700;">${bruto?fmt(icTot/bruto*100,0):0}% de la venta bruta</td>`))}
+      <div class="panel"><div class="panel-title">Intercompañía (fuera del total, solo monitoreo) · MDP</div>${mediTable(["Cliente",mes,cmp.lbl], icRow("IECH (Obispado)", ic.iech, ic.iech_prev)+icRow("Clínica Valle (CMV)", ic.valle, ic.valle_prev)+(ic.f360 ? icRow("Fertilidad 360", ic.f360, ic.f360_prev) : ""), mediClickTr(mediReg("ic|total", "Total intercompañía", mediSum([ic.iech, ic.valle, ic.f360]), null), `<td style="font-weight:700;">Total intercompañía ${MEDI_HINT}</td><td class="num" style="font-weight:700;">${fmt(icTot,2)}</td><td class="num" style="font-weight:700;">${bruto?fmt(icTot/bruto*100,0):0}% de la venta bruta</td>`))}
         <div class="section-sub" style="margin:8px 0 0;">Estas ventas se restan del ingreso Medifert para no duplicar lo que ya reportan IECH y Clínica Valle; las ventas a Fertilidad 360 se consideran intercompañía.</div></div>
     </div>`;
 }
