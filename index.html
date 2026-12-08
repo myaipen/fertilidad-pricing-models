@@ -1329,7 +1329,7 @@ function satBulletTotal(){
 function satMesCap(m){ const n = nombreMesLargo(m); return n.charAt(0).toUpperCase() + n.slice(1); }
 function satDeptHist(d, m){ const v = d.hist ? d.hist[m-1] : null; return v == null ? null : v; }
 function satCerrado(I){ const c = I.mes_en_curso; return !!(c && c.dias_pond_total != null && (c.dias_pond_total - c.dias_pond_transcurridos) < 0.01); }
-function satRitmoTxt(I, nom){ const c = I.mes_en_curso; return `real + días ponderados restantes × ritmo diario (${fmt((c.peso_ritmo_mes||0)*100,0)}% ritmo de ${nom} $${fmt(c.ritmo_cur,3)}M/día + ${fmt((1-(c.peso_ritmo_mes||0))*100,0)}% ritmo ${c.prev3_label||"sep–nov"} $${fmt(c.ritmo_prev3,3)}M/día; el peso del ritmo del mes crece con los días transcurridos). Rango: bajo = el menor de los dos ritmos, alto = el mayor`; }
+function satRitmoTxt(I, nom){ const c = I.mes_en_curso; return `real + días ponderados restantes × ritmo diario (${fmt((c.peso_ritmo_mes||0)*100,0)}% ritmo de ${nom} $${fmt(c.ritmo_cur,3)}M/día + ${fmt((1-(c.peso_ritmo_mes||0))*100,0)}% ritmo ${c.prev3_label||"sep–nov"} $${fmt(c.ritmo_prev3,3)}M/día; el peso del ritmo del mes crece con los días transcurridos). Rango: bajo = el menor de los dos ritmos, alto = el mayor${I.nota_cierre?'. '+I.nota_cierre:''}${I.nota_ajuste?' '+I.nota_ajuste:''}`; }
 function satDeptRows(k){
   const I = satObj(k), m = window.getMesVigente(), pn = nombreMesLargo(m-1);
   if (m === I.mes_proy){
