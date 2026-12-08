@@ -702,24 +702,24 @@ window.DATA = {
   },
   "highlights": {
     "total": [
-      "Diciembre al corte del 6-dic: $4.34M reales sin IVA (CDMX $3.84M, GDL $0.39M, MTP $0.11M); proyección al cierre $13.37M (-31% vs noviembre, $19.29M). La proyección aplica la rampa de cobro de noviembre y la estacionalidad de diciembre (en 2025 diciembre cayó 26% en CDMX, 54% en GDL y 42% en MTP vs noviembre); sin ajuste estacional el escenario alto es $15.01M.",
+      "Diciembre al corte del 6-dic: $4.34M reales sin IVA (CDMX $3.84M, GDL $0.39M, MTP $0.11M); proyección al cierre $13.37M (-31% vs noviembre, $19.29M), rango $11.47M–$15.01M. CDMX se proyecta con el avance del mes al día 6 (0.28) y el cierre de laboratorio (estimulación hasta el 5 y 12-dic; cerrado 27-dic a 1-ene); GDL y MTP con el ritmo sep–nov × la estacionalidad de dic-25 (en 2025 diciembre cayó 26% en CDMX, 54% en GDL y 42% en MTP vs noviembre). El total queda +82% vs dic-25, en línea con noviembre (+84% vs nov-25).",
       "Los días fuertes fueron el martes 2-dic ($1.58M, con $0.89M de renovaciones/almacenamiento de gametos en CDMX) y el viernes 4-dic ($1.46M, con 3 paquetes All Inclusive de subrogación por $0.54M); el 1-dic entró un paquete de subrogación con donante en fresco por $0.30M.",
       "Por servicio (proyección): Tratamientos FIV/ICSI $3.17M, Congelación de Gametos $2.84M, Farmacia $2.70M, Laboratorio $2.02M, Subrogación $1.28M. Subrogación real a la fecha: $0.84M (4 programas). Donación (Ovodonors / banco) se muestra aparte.",
       "Atenciones 701 reales (2,428 proyectadas) y Pacientes únicos 363 (722 proyectados).",
       "Consultas de primera vez 42 al 6-dic (proyección 218: Fertilidad 161 / Ginecología 57); HubSpot (Interesa2) al 7-dic: 488 leads y 88 citas agendadas (18% al corte; el mes es parcial). Consultas y demás secciones de vRepro siguen al corte 6-dic (vRepro sin conexión)."
     ],
     "CDMX": [
-      "CDMX al corte del 6-dic: $3.84M reales sin IVA (88% de la venta del mes a la fecha; 27% más que noviembre al mismo día); proyección $12.00M (-28% vs noviembre) considerando el cierre del laboratorio y la estacionalidad (dic-25 cayó 26% vs nov-25 en CDMX).",
+      "CDMX al corte del 6-dic: $3.84M reales sin IVA (88% de la venta FI a la fecha; 27% más que noviembre al mismo día); proyección $12.00M (-28% vs noviembre), rango $10.37M–$13.29M. FIV, Farmacia y Congelación se cobran al inicio del ciclo, antes del cierre del laboratorio: el ritmo del resto del mes queda en 58% del de noviembre, igual que en dic-25.",
       "539 atenciones y 292 pacientes únicos al 6-dic. Consultas de primera vez: 26 reales (proyección 125, -35% vs noviembre); No Show 13.3%.",
       "HubSpot (Interesa2) al 7-dic (Ciudad de México + Benito Juárez): 201 leads y 41 citas agendadas (20% de conversión al corte; en noviembre cerró en 32%). El mes es parcial: los deals recientes aún no completan su ventana para agendar."
     ],
     "GDL": [
-      "Guadalajara al 6-dic: $0.39M reales sin IVA; la proyección de diciembre incorpora estacionalidad (dic-25 cayó 54% vs nov-25 en GDL).",
+      "Guadalajara al 6-dic: $0.39M reales sin IVA; proyección $1.10M (-53% vs noviembre), rango $0.90M–$1.40M. No tiene cierre de laboratorio en diciembre, pero dic-25 cayó 54% vs nov-25 en GDL; incluye donante en fresco Ovodonors $87K.",
       "121 atenciones y 55 pacientes únicos al 6-dic. Consultas de primera vez: 11 reales (proyección 70, -42% vs noviembre); No Show 8.3%. Ginecología pesa más aquí (7 de 11 reales).",
       "HubSpot (Interesa2) al 7-dic (Guadalajara + Puerto Vallarta + Sahuayo): 154 leads y 23 citas agendadas (15% de conversión al corte; en noviembre 21%). El mes es parcial."
     ],
     "MTP": [
-      "Metepec al 6-dic: $0.11M reales sin IVA; la proyección de diciembre incorpora estacionalidad (dic-25 cayó 42% vs nov-25 en MTP).",
+      "Metepec al 6-dic: $0.11M reales sin IVA; proyección $270K (-16% vs noviembre), rango $200K–$320K, con el mismo cierre de laboratorio que CDMX; dic-25 cayó 42% vs nov-25 en MTP.",
       "41 atenciones y 16 pacientes únicos al 6-dic. Consultas de primera vez: 5 reales (proyección 23, -32% vs noviembre); No Show 37.5% (3 de 8 citas).",
       "HubSpot (Interesa2) al 7-dic (Metepec): 45 leads y 6 citas agendadas (13% de conversión al corte; en noviembre 20%). El mes es parcial."
     ]
