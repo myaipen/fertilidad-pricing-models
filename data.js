@@ -706,22 +706,22 @@ window.DATA = {
       "Los días fuertes fueron el martes 2-dic ($1.58M, con $0.89M de renovaciones/almacenamiento de gametos en CDMX) y el viernes 4-dic ($1.46M, con 3 paquetes All Inclusive de subrogación por $0.54M); el 1-dic entró un paquete de subrogación con donante en fresco por $0.30M.",
       "Por servicio (proyección): Tratamientos FIV/ICSI $3.27M, Congelación de Gametos $2.93M, Farmacia $2.79M, Laboratorio $2.09M, Subrogación $1.28M. Subrogación real a la fecha: $0.84M (4 programas). Donación (Ovodonors / banco) se muestra aparte.",
       "Atenciones 701 reales (2,568 proyectadas) y Pacientes únicos 363 (777 proyectados).",
-      "Consultas de primera vez 42 al 6-dic (proyección 218: Fertilidad 161 / Ginecología 57); HubSpot (Interesa2): 396 leads y 70 citas agendadas (18% al corte; el mes es parcial). Ver cada sección (corte 6-dic)."
+      "Consultas de primera vez 42 al 6-dic (proyección 218: Fertilidad 161 / Ginecología 57); HubSpot (Interesa2) al 7-dic: 488 leads y 88 citas agendadas (18% al corte; el mes es parcial). Consultas y demás secciones de vRepro siguen al corte 6-dic (vRepro sin conexión)."
     ],
     "CDMX": [
       "CDMX al corte del 6-dic: $3.84M reales sin IVA (88% de la venta del mes a la fecha; 27% más que noviembre al mismo día); proyección $12.00M (-28% vs noviembre) considerando el cierre del laboratorio y la estacionalidad (dic-25 cayó 26% vs nov-25 en CDMX).",
       "539 atenciones y 292 pacientes únicos al 6-dic. Consultas de primera vez: 26 reales (proyección 125, -35% vs noviembre); No Show 13.3%.",
-      "HubSpot (Interesa2) al 6-dic (Ciudad de México + Benito Juárez): 165 leads y 34 citas agendadas (21% de conversión al corte; en noviembre cerró en 32%). El mes es parcial: los deals recientes aún no completan su ventana para agendar."
+      "HubSpot (Interesa2) al 7-dic (Ciudad de México + Benito Juárez): 201 leads y 41 citas agendadas (20% de conversión al corte; en noviembre cerró en 32%). El mes es parcial: los deals recientes aún no completan su ventana para agendar."
     ],
     "GDL": [
       "Guadalajara al 6-dic: $0.39M reales sin IVA; la proyección de diciembre incorpora estacionalidad (dic-25 cayó 54% vs nov-25 en GDL).",
       "121 atenciones y 55 pacientes únicos al 6-dic. Consultas de primera vez: 11 reales (proyección 70, -42% vs noviembre); No Show 8.3%. Ginecología pesa más aquí (7 de 11 reales).",
-      "HubSpot (Interesa2) al 6-dic (Guadalajara + Puerto Vallarta + Sahuayo): 122 leads y 19 citas agendadas (16% de conversión al corte; en noviembre 21%). El mes es parcial."
+      "HubSpot (Interesa2) al 7-dic (Guadalajara + Puerto Vallarta + Sahuayo): 154 leads y 23 citas agendadas (15% de conversión al corte; en noviembre 21%). El mes es parcial."
     ],
     "MTP": [
       "Metepec al 6-dic: $0.11M reales sin IVA; la proyección de diciembre incorpora estacionalidad (dic-25 cayó 42% vs nov-25 en MTP).",
       "41 atenciones y 16 pacientes únicos al 6-dic. Consultas de primera vez: 5 reales (proyección 23, -32% vs noviembre); No Show 37.5% (3 de 8 citas).",
-      "HubSpot (Interesa2) al 6-dic (Metepec): 33 leads y 4 citas agendadas (12% de conversión al corte; en noviembre 20%). El mes es parcial."
+      "HubSpot (Interesa2) al 7-dic (Metepec): 45 leads y 6 citas agendadas (13% de conversión al corte; en noviembre 20%). El mes es parcial."
     ]
   },
   "consultas_ranking": {
@@ -954,7 +954,7 @@ window.DATA = {
         2052,
         1740
       ],
-      "actual": 396
+      "actual": 488
     },
     "citas": {
       "hist": [
@@ -970,7 +970,7 @@ window.DATA = {
         528,
         429
       ],
-      "actual": 70
+      "actual": 88
     },
     "conversion_pct": {
       "hist": [
@@ -1002,7 +1002,7 @@ window.DATA = {
           23,
           30,
           32,
-          21
+          20
         ],
         "total2026": 28,
         "leads": [
@@ -1017,7 +1017,7 @@ window.DATA = {
           1000,
           909,
           730,
-          165
+          201
         ],
         "citas": [
           125,
@@ -1031,7 +1031,7 @@ window.DATA = {
           227,
           270,
           235,
-          34
+          41
         ]
       },
       "GDL": {
@@ -1047,7 +1047,7 @@ window.DATA = {
           19,
           23,
           21,
-          16
+          15
         ],
         "total2026": 21,
         "leads": [
@@ -1062,7 +1062,7 @@ window.DATA = {
           708,
           717,
           653,
-          122
+          154
         ],
         "citas": [
           47,
@@ -1076,7 +1076,7 @@ window.DATA = {
           135,
           165,
           134,
-          19
+          23
         ]
       },
       "MTP": {
@@ -1092,7 +1092,7 @@ window.DATA = {
           36,
           34,
           20,
-          12
+          13
         ],
         "total2026": 31,
         "leads": [
@@ -1107,7 +1107,7 @@ window.DATA = {
           172,
           200,
           113,
-          33
+          45
         ],
         "citas": [
           11,
@@ -1121,7 +1121,7 @@ window.DATA = {
           62,
           67,
           23,
-          4
+          6
         ]
       }
     },

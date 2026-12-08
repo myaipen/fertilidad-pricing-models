@@ -229,7 +229,7 @@ window.MES_HIGHLIGHTS_CURADOS = MESES_12.indexOf(window.DATA.mes_actual) + 1;
 // Consultas: sin agenda leída para nov 3-30; proyección por RITMO (Real + peso restante x ritmo U3M por día hábil equivalente) = 299.
 // Oct queda cerrado (Real) en la columna de octubre del ranking; AJUSTE_ATEN_OCT_2026 solo aplica a octubre.
 let CORTE_REAL_DIA = 6;
-const CORTE_HUBSPOT_DIA = 6; // HubSpot/mecanismos al corte 6-dic (Interesa2, fecha local del portal)
+const CORTE_HUBSPOT_DIA = 7; // HubSpot/mecanismos al corte 7-dic (Interesa2, fecha local del portal)
 const CORTE_MES = 12; // mes (1-12) al que corresponde CORTE_REAL_DIA
 window.getCorteRealDia = () => CORTE_REAL_DIA;
 window.mesVigenteEstaCerrado = () => mesVigenteCerrado(MES_VIGENTE);
