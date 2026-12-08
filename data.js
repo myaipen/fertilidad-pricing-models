@@ -62,7 +62,7 @@ window.DATA = {
       "proy": 13.37,
       "vsLM": -31,
       "vsU3M": -21,
-      "nota": "DICIEMBRE AL CORTE DEL 6-DIC (4.55 de 23.2 días ponderados; Real = $4,344,297: CDMX $3.84M, Guadalajara $0.39M y Metepec $0.11M). Proyección $13.37M (rango $12.63M–$14.00M): -31% vs noviembre ($19.29M). Método (v3, 7-dic, con cierre de laboratorio): CDMX = Real sin subrogación ÷ avance del mes al día 6 + subrogación real + subrogación restante × factor estacional. Metepec y Guadalajara = Real + resto del mes al ritmo sep–nov × factor estacional de dic-25 (MTP 0.51, GDL 0.50), contrastado con nov-26 × (dic-25/nov-25) y dic-25 × crecimiento anual: Metepec $0.27M (rango $0.22M–$0.30M), Guadalajara $1.10M (rango $0.96M–$1.38M). En CDMX el avance al día 6 es 0.28 (decisión de Marite, 7-dic): en dic-25 fue 0.36 en calendario; ajustado por días hábiles (4.55 vs 5.55 en los 6 primeros días) sería 0.295 (escenario bajo, $11.45M) y la estacionalidad dic-25/nov-25 (0.74) implica ~0.272 (escenario alto, $12.3M). Motivo: los cargos de FIV, Farmacia, Congelación y Procedimientos se generan al inicio del ciclo y el laboratorio CDMX/Metepec cierra la estimulación el 5-dic (FIV y prep. endometrial) y el 12-dic (vitrificación), reinicia ciclos el 22-dic y cierra del 27-dic al 1-ene; extrapolar el ritmo de oct/nov (v2) sobreestimaba. Contraste: dic-25/nov-25 CDMX = 0.74, que sobre nov-26 (CDMX $16.64M) daría $12.3M (se toma como escenario alto). Guadalajara no se ve afectada por el cierre de laboratorio (cierra del 2 al 7-ene), pero dic-25 cayó 54% vs nov-25; el método v2 (ritmo × rampa × estacionalidad) daba $1.38M y queda como escenario alto. Revisión 8-dic: CDMX $12.0M queda en el tramo alto de la triangulación ($10.8M–$12.3M). Supuesto: el cierre de fin de año de 2025 fue similar al de 2026. Pesos de días: lun–vie 1, sáb 0.55, dom 0; 25-dic 0; 24 y 31-dic 0.5. Diciembre 2025 cayó -26% (CDMX), -54% (GDL) y -42% (MTP) vs noviembre 2025."
+      "nota": "DICIEMBRE AL CORTE DEL 6-DIC (4.55 de 23.2 días ponderados; Real = $4,344,297: CDMX $3.84M, Guadalajara $0.39M y Metepec $0.11M). Proyección $13.37M (rango $11.47M–$15.01M): -31% vs noviembre ($19.29M). Método (v3, 7-dic, con cierre de laboratorio): CDMX = Real sin subrogación ÷ avance del mes al día 6 + subrogación real + subrogación restante × factor estacional. Metepec y Guadalajara = Real + resto del mes al ritmo sep–nov × factor estacional de dic-25 (MTP 0.51, GDL 0.50), contrastado con nov-26 × (dic-25/nov-25) y dic-25 × crecimiento anual: Metepec $0.27M (rango $0.20M–$0.32M), Guadalajara $1.10M (rango $0.90M–$1.40M). Los rangos son aproximadamente P10–P90 (±10–15%) y se suman entre sedes porque el calendario de cierre de laboratorio mueve a todas en la misma dirección. En CDMX el avance al día 6 es 0.28 (decisión de Marite, 7-dic): en dic-25 fue 0.36 en calendario; ajustado por días hábiles (4.55 vs 5.55 en los 6 primeros días) daría $11.45M con 0.295 y la estacionalidad dic-25/nov-25 (0.74) $12.3M. Rango publicado (revisión 8-dic): de 0.33 ($10.4M) a 0.25 ($13.3M), porque el avance sin ajustar de dic-25 (0.36) daría $9.6M. Motivo: los cargos de FIV, Farmacia, Congelación y Procedimientos se generan al inicio del ciclo y el laboratorio CDMX/Metepec cierra la estimulación el 5-dic (FIV y prep. endometrial) y el 12-dic (vitrificación), reinicia ciclos el 22-dic y cierra del 27-dic al 1-ene; extrapolar el ritmo de oct/nov (v2) sobreestimaba. Contraste: dic-25/nov-25 CDMX = 0.74, que sobre nov-26 (CDMX $16.64M) daría $12.3M (punto alto de la triangulación; dic-25 × crecimiento anual daría $10.8M). Guadalajara no se ve afectada por el cierre de laboratorio (cierra del 2 al 7-ene), pero dic-25 cayó 54% vs nov-25; el método v2 (ritmo × rampa × estacionalidad) daba $1.38M y queda como escenario alto. Revisión 8-dic: CDMX $12.0M queda en el tramo alto de la triangulación ($10.8M–$12.3M). Supuesto: el cierre de fin de año de 2025 fue similar al de 2026. Pesos de días: lun–vie 1, sáb 0.55, dom 0; 25-dic 0; 24 y 31-dic 0.5. Diciembre 2025 cayó -26% (CDMX), -54% (GDL) y -42% (MTP) vs noviembre 2025."
     },
     "atenciones": {
       "hist": [
@@ -166,7 +166,7 @@ window.DATA = {
         "proy": 12.0,
         "vsLM": -28,
         "vsU3M": -18,
-        "nota": "Real al 6-dic $3.84M (noviembre al mismo día: $3.01M; octubre: $1.69M); proyección $12.00M (-28% vs noviembre, $16.64M), rango $11.45M–$12.31M. Considera el cierre del laboratorio (último inicio de estimulación FIV 5-dic, vitrificación 12-dic, cerrado 27-dic a 1-ene). Subrogación proyectada $1.28M (Real $0.84M: 3 paquetes All Inclusive + 1 paquete con donante en fresco)."
+        "nota": "Real al 6-dic $3.84M (noviembre al mismo día: $3.01M; octubre: $1.69M); proyección $12.00M (-28% vs noviembre, $16.64M), rango $10.37M–$13.29M. Considera el cierre del laboratorio (último inicio de estimulación FIV 5-dic, vitrificación 12-dic, cerrado 27-dic a 1-ene). Subrogación proyectada $1.28M (Real $0.84M: 3 paquetes All Inclusive + 1 paquete con donante en fresco)."
       },
       "atenciones": {
         "hist": [
@@ -267,7 +267,7 @@ window.DATA = {
         "proy": 1.1,
         "vsLM": -53,
         "vsU3M": -43,
-        "nota": "Real al 6-dic $0.39M; proyección $1.10M (-53% vs noviembre, $2.33M). Sin impacto por cierre de laboratorio en diciembre (cierra del 2 al 7-ene). Incluye donante en fresco Ovodonors $87K (1-dic) y una carga/cancelación de PGT-A de 200 uds el 1-dic que netea en cero. Revisión 8-dic: antes $1.38M (+28% sobre lo que implica la estacionalidad: nov-26 × 0.46 = $1.08M; ritmo sep–nov × 0.50 = $1.12M; dic-25 × crecimiento anual = $0.96M); ahora $1.10M, rango $0.96M–$1.38M."
+        "nota": "Real al 6-dic $0.39M; proyección $1.10M (-53% vs noviembre, $2.33M). Sin impacto por cierre de laboratorio en diciembre (cierra del 2 al 7-ene). Incluye donante en fresco Ovodonors $87K (1-dic) y una carga/cancelación de PGT-A de 200 uds el 1-dic que netea en cero. Revisión 8-dic: antes $1.38M (+28% sobre lo que implica la estacionalidad: nov-26 × 0.46 = $1.08M; ritmo sep–nov × 0.50 = $1.12M; dic-25 × crecimiento anual = $0.96M); ahora $1.10M, rango $0.90M–$1.40M."
       },
       "atenciones": {
         "hist": [
@@ -368,7 +368,7 @@ window.DATA = {
         "proy": 0.27,
         "vsLM": -16,
         "vsU3M": -43,
-        "nota": "Real al 6-dic $110.3K (41 líneas de cargo); proyección $270K (-16% vs noviembre, $322K) con el mismo calendario de cierre de laboratorio que CDMX (último inicio de estimulación 5 y 12-dic; cerrado 27-dic a 1-ene). Revisión 8-dic: antes $394K y luego $300K; la triangulación estacional da $185K–$295K (nov-26 × 0.57; dic-25 × crecimiento anual; ritmo sep–nov × 0.51), por eso queda en $270K (rango $220K–$300K)."
+        "nota": "Real al 6-dic $110.3K (41 líneas de cargo); proyección $270K (-16% vs noviembre, $322K) con el mismo calendario de cierre de laboratorio que CDMX (último inicio de estimulación 5 y 12-dic; cerrado 27-dic a 1-ene). Revisión 8-dic: antes $394K y luego $300K; la triangulación estacional da $185K–$295K (nov-26 × 0.57; dic-25 × crecimiento anual; ritmo sep–nov × 0.51), por eso queda en $270K (rango $200K–$320K)."
       },
       "atenciones": {
         "hist": [
@@ -702,7 +702,7 @@ window.DATA = {
   },
   "highlights": {
     "total": [
-      "Diciembre al corte del 6-dic: $4.34M reales sin IVA (CDMX $3.84M, GDL $0.39M, MTP $0.11M); proyección al cierre $13.37M (-31% vs noviembre, $19.29M). La proyección aplica la rampa de cobro de noviembre y la estacionalidad de diciembre (en 2025 diciembre cayó 26% en CDMX, 54% en GDL y 42% en MTP vs noviembre); sin ajuste estacional el escenario alto es $14.00M.",
+      "Diciembre al corte del 6-dic: $4.34M reales sin IVA (CDMX $3.84M, GDL $0.39M, MTP $0.11M); proyección al cierre $13.37M (-31% vs noviembre, $19.29M). La proyección aplica la rampa de cobro de noviembre y la estacionalidad de diciembre (en 2025 diciembre cayó 26% en CDMX, 54% en GDL y 42% en MTP vs noviembre); sin ajuste estacional el escenario alto es $15.01M.",
       "Los días fuertes fueron el martes 2-dic ($1.58M, con $0.89M de renovaciones/almacenamiento de gametos en CDMX) y el viernes 4-dic ($1.46M, con 3 paquetes All Inclusive de subrogación por $0.54M); el 1-dic entró un paquete de subrogación con donante en fresco por $0.30M.",
       "Por servicio (proyección): Tratamientos FIV/ICSI $3.17M, Congelación de Gametos $2.84M, Farmacia $2.70M, Laboratorio $2.02M, Subrogación $1.28M. Subrogación real a la fecha: $0.84M (4 programas). Donación (Ovodonors / banco) se muestra aparte.",
       "Atenciones 701 reales (2,428 proyectadas) y Pacientes únicos 363 (722 proyectados).",
