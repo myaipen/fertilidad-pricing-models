@@ -47,6 +47,11 @@
 
   .kpi-row{ display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:10px; }
   .kpi-card{ background:var(--card-bg); border-radius:12px; padding:16px 18px; }
+  .kpi-row.has-cxc{ grid-template-columns:repeat(5,1fr); }
+  .kpi-card.cxc-card{ cursor:pointer; border:1px solid var(--border); background:var(--white); }
+  .kpi-card.cxc-card:hover{ border-color:var(--blue); }
+  .kpi-card.cxc-card .kpi-label{ color:var(--blue); }
+  @media (max-width:1150px){ .kpi-row.has-cxc{ grid-template-columns:repeat(3,1fr); } }
   .kpi-label{ font-size:12px; color:var(--axis); font-weight:700; text-transform:uppercase; letter-spacing:.03em; margin-bottom:6px;}
   .kpi-big{ font-family:Cambria, Georgia, serif; font-weight:700; font-size:26px; color:var(--text); margin-bottom:4px;}
   .kpi-sub{ font-size:12px; color:var(--axis); margin-bottom:6px;}
@@ -133,7 +138,7 @@
   .scroll-table thead th{ position:sticky; top:0; background:var(--white); z-index:1; }
 
   @media (max-width:900px){
-    .kpi-row{ grid-template-columns:repeat(2,1fr); }
+    .kpi-row, .kpi-row.has-cxc{ grid-template-columns:repeat(2,1fr); }
     .grid-3{ grid-template-columns:1fr; }
     .grid-2{ grid-template-columns:1fr; }
   }
@@ -173,6 +178,12 @@
   <p class="section-sub" id="evolutivo-sub"></p>
   <div class="grid-3" id="evolutivos"></div>
 
+  <div class="section-title" id="cxc-title">Por cobrar — cartera de facturas</div>
+  <p class="section-sub">Facturas 2026 con saldo en vRepro, netas de notas de crédito, menos cobros ya registrados en tesorería y depósitos del paciente sin aplicar (= pendiente real) · datos agregados, sin nombres · reacciona a Sede, Periodo, Mes y Año (por mes de emisión de la factura)</p>
+  <p class="section-sub" id="cxc-corte-nota"></p>
+  <div class="grid-2" id="cxc-section"></div>
+  <div id="cxc-top" style="margin-top:16px;"></div>
+
   <div class="section-title">Mezcla de servicios (mes vigente: <span id="mezcla-mes-label">agosto</span>)</div>
   <p class="section-sub">Ingresos proyectados por servicio (MDP) del mes en curso — no varía con el filtro de Periodo, sí con Sede</p>
   <div class="grid-2" id="servicios-section"></div>
@@ -191,12 +202,6 @@
   <p class="section-sub">Pipeline de candidatas gestantes en valoración vs. programas activos contratados (padres intencionales) · datos agregados, sin nombres · reacciona a Sede y Periodo</p>
   <p class="section-sub" id="subrogacion-corte-nota"></p>
   <div class="grid-2" id="subrogacion-section"></div>
-
-  <div class="section-title" id="cxc-title">Por cobrar — cartera de facturas</div>
-  <p class="section-sub">Facturas 2026 con saldo en vRepro, netas de notas de crédito, menos cobros ya registrados en tesorería y depósitos del paciente sin aplicar (= pendiente real) · datos agregados, sin nombres · reacciona a Sede, no a Periodo</p>
-  <p class="section-sub" id="cxc-corte-nota"></p>
-  <div class="grid-2" id="cxc-section"></div>
-  <div id="cxc-top" style="margin-top:16px;"></div>
 
   <div class="section-title">Evolutivo por médico</div>
   <p class="section-sub">Ingresos, Atenciones y Pacientes Únicos por médico (Profesional Historia) — misma fuente y criterio que arriba (línea de cargo = atención) · top 20 por ingresos + "Otros" agregado · reacciona a Sede y Periodo</p>
@@ -781,6 +786,7 @@ function buildKPIs(){
   const el = document.getElementById("kpi-row");
   if (soloIngScope(currentScope)) items.splice(1);
   else if (currentScope === "IECH") items.splice(3);
+  el.classList.remove("has-cxc");
   el.innerHTML = items.map(it=>{
     const s = it.series;
     if (!s){
@@ -1858,60 +1864,112 @@ function buildSubrogacion(){
   });
 }
 
-// ---------------------------------------------------------------- Por cobrar (cartera de facturas) — reacciona a Sede
-// Fuente: window.CXC (data_cxc.js), agregado del cruce de cobranza del dashboard de conciliación. Sin nombres de pacientes.
+// ---------------------------------------------------------------- Por cobrar (cartera de facturas) — reacciona a Sede, Periodo, Mes y Año
+// Fuente: window.CXC (data_cxc.js), agregado por sede y mes de emisión de la factura. Sin nombres de pacientes.
+// El filtro de tiempo se aplica sobre el MES DE EMISIÓN de la factura: Mes = mes vigente; Trimestre = trimestre del mes vigente; Año = todo el año.
+function cxcSeleccion(){
+  const X = window.CXC; if (!X) return null;
+  const A = (typeof window.getAnioVigente === "function") ? window.getAnioVigente() : 2026;
+  const M = (typeof window.getMesVigente === "function") ? window.getMesVigente() : 12;
+  const tot = X.sedes[currentScope]; if (!tot) return null;
+  let ms, label;
+  if (currentPeriod === "anio"){ ms = [1,2,3,4,5,6,7,8,9,10,11,12]; label = String(A); }
+  else if (currentPeriod === "trimestre"){ const q = Math.floor((M-1)/3); ms = [q*3+1,q*3+2,q*3+3]; label = "T" + (q+1) + " " + A; }
+  else { ms = [M]; label = nombreMesLargo(M) + " " + A; }
+  const key = m => A + "-" + String(m).padStart(2,"0");
+  const base = (A === X.anio);
+  const sel = base ? ms.map(m=>({ m, d: tot[key(m)] })).filter(x=>x.d) : [];
+  const all = base ? Object.keys(tot).map(k=>({ m: +k.slice(5), d: tot[k] })) : [];
+  const add = (arr, f) => arr.reduce((a,x)=>a+f(x.d), 0);
+  const agg = arr => {
+    const o = { n: add(arr,d=>d.n), bruto: add(arr,d=>d.bruto), nc: add(arr,d=>d.nc), neto: add(arr,d=>d.neto), dep: add(arr,d=>d.dep), real: add(arr,d=>d.real), favor: add(arr,d=>d.favor) };
+    o.bk = [0,1,2,3,4].map(i=>add(arr,d=>d.bk[i]));
+    const e = {}; arr.forEach(x=>x.d.est.forEach(r=>{ const k = r[0]; e[k] = e[k] || [0,0]; e[k][0] += r[1]; e[k][1] += r[2]; }));
+    o.est = Object.keys(e).map(k=>({ e: X.estatus[k], n: e[k][0], real: e[k][1] })).sort((a,b)=>Math.abs(b.real)-Math.abs(a.real));
+    o.top = arr.flatMap(x=>x.d.top).sort((a,b)=>b[5]-a[5]).slice(0,10);
+    return o;
+  };
+  return { A, M, label, base, selMeses: ms, S: agg(sel), hasSel: sel.length > 0, ALL: agg(all), monthRows: all, key };
+}
 function buildCxc(){
-  const el = document.getElementById("cxc-section"), topEl = document.getElementById("cxc-top"), notaEl = document.getElementById("cxc-corte-nota");
-  if (!el) return;
-  const X = window.CXC, S = X && X.sedes && X.sedes[currentScope];
-  if (!S){
-    el.innerHTML = `<div class="panel" style="grid-column:1 / -1;"><div class="unavailable" style="height:auto; padding:24px;">Datos de Por cobrar no disponibles en este momento.</div></div>`;
-    topEl.innerHTML = ""; if (notaEl) notaEl.textContent = ""; return;
-  }
+  const el = document.getElementById("cxc-section"), topEl = document.getElementById("cxc-top"), notaEl = document.getElementById("cxc-corte-nota"), titleEl = document.getElementById("cxc-title");
+  const kpiRow = document.getElementById("kpi-row");
+  const Q = cxcSeleccion();
   const M = v => "$" + fmt(v/1e6, 2) + "M";
   const mesTxt = ym => { const [y,m] = ym.split("-"); return (MES_NOMBRES_LARGOS[+m-1] || ym).slice(0,3) + " " + y.slice(2); };
+  const scopeTxt = currentScope === "total" ? "CDMX + GDL + MTP" : currentScope;
+  if (titleEl) titleEl.textContent = "Por cobrar — cartera de facturas" + (Q ? " · " + Q.label : "");
+  // ---- Tarjeta resumen en la fila de KPIs
+  if (kpiRow && Q){
+    kpiRow.classList.add("has-cxc");
+    const c = document.createElement("div"); c.className = "kpi-card cxc-card"; c.id = "cxc-kpi"; c.title = "Ver el detalle de Por cobrar";
+    let body;
+    if (!Q.base) body = `<div class="kpi-big">—</div><div class="kpi-sub">Por cobrar solo tiene facturas ${window.CXC.anio}</div>`;
+    else if (!Q.hasSel){
+      const v90 = Q.ALL.bk[3] + Q.ALL.bk[4];
+      body = `<div class="kpi-big">${M(Q.ALL.real)} <span style="font-size:13px;font-weight:400;color:var(--axis);">pendiente real</span></div>
+        <div class="kpi-sub">Cartera ${Q.A} acumulada · ${fmt(Q.ALL.n,0)} facturas con saldo</div>
+        <div class="kpi-badges"><span class="neutral">Sin facturas de ${Q.label} en la fuente (corte ${window.CXC.corte})</span></div>`;
+    }
+    else {
+      const viejo = Q.S.bk[3] + Q.S.bk[4];
+      body = `<div class="kpi-big">${M(Q.S.real)} <span style="font-size:13px;font-weight:400;color:var(--axis);">pendiente real</span></div>
+        <div class="kpi-sub">${fmt(Q.S.n,0)} facturas con saldo · emitidas en ${Q.label}</div>
+        <div class="kpi-badges"><span class="neutral">Cartera ${Q.A}: ${M(Q.ALL.real)}</span><span class="${viejo>0?"down":"neutral"}">&gt;90 días: ${M(viejo)}</span></div>`;
+    }
+    c.innerHTML = `<div class="kpi-label">Por cobrar (${scopeTxt})</div>${body}`;
+    c.addEventListener("click", ()=>{ const t = document.getElementById("cxc-title"); if (t) t.scrollIntoView({ behavior:"smooth", block:"start" }); });
+    kpiRow.append(c);
+  }
+  if (!el) return;
+  if (!Q || !Q.base || !Q.hasSel){
+    const msg = !Q ? "Datos de Por cobrar no disponibles en este momento." : !Q.base ? `Por cobrar solo tiene facturas ${window.CXC.anio}; elige ${window.CXC.anio} en el filtro Año.` : `La fuente (corte ${window.CXC.corte}) no tiene facturas emitidas en ${Q.label}. Elige otro mes o el periodo Año para ver la cartera acumulada.`;
+    el.innerHTML = `<div class="panel" style="grid-column:1 / -1;"><div class="unavailable" style="height:auto; padding:24px;">${msg}</div></div>`;
+    topEl.innerHTML = ""; if (notaEl) notaEl.textContent = ""; return;
+  }
+  const S = Q.S, X = window.CXC;
   const pctReal = S.neto > 0 ? S.real / S.neto : null;
-  const viejo = S.antiguedad.filter(b => b.k === "91–180" || b.k === "Más de 180").reduce((a,b)=>a+b.real, 0);
-  if (notaEl) notaEl.textContent = `Corte de la fuente: ${X.corte} (la antigüedad se mide contra esa fecha; el resto del tablero está al corte del día ${(typeof window.getCorteRealDia==="function")?window.getCorteRealDia():""} de ${nombreMesLargo((typeof window.getMesVigente==="function")?window.getMesVigente():12)}).`;
+  const viejo = S.bk[3] + S.bk[4];
+  if (notaEl) notaEl.textContent = `Facturas emitidas en ${Q.label} · corte de la fuente: ${X.corte} (la antigüedad se mide contra esa fecha; esta sección no avanza con el corte semanal del resto del tablero).`;
   const bkCol = ["#7096B0","#7096B0","#D4A373","#B66863","#B66863"];
   el.innerHTML = `
     <div class="panel">
-      <div class="panel-title">Estado de la cartera — ${currentScope === "total" ? "CDMX + GDL + MTP" : currentScope}</div>
+      <div class="panel-title">Estado de la cartera — ${scopeTxt} · ${Q.label}</div>
       <div class="patient-kpi-row">
         <div class="kpi-card">
           <div class="kpi-label">Saldo vRepro (neto)</div>
           <div class="kpi-big">${M(S.neto)}</div>
-          <div class="kpi-sub">${fmt(S.n_facturas,0)} facturas con saldo · ${M(S.bruto)} bruto − ${M(S.nc)} notas de crédito</div>
+          <div class="kpi-sub">${fmt(S.n,0)} facturas con saldo · ${M(S.bruto)} bruto − ${M(S.nc)} notas de crédito</div>
         </div>
         <div class="kpi-card">
           <div class="kpi-label">Depósitos sin aplicar</div>
-          <div class="kpi-big">${M(S.deposito)}</div>
+          <div class="kpi-big">${M(S.dep)}</div>
           <div class="kpi-sub">el paciente ya depositó; se resta del pendiente</div>
         </div>
         <div class="kpi-card">
           <div class="kpi-label">Pendiente real</div>
           <div class="kpi-big">${M(S.real)}</div>
-          <div class="kpi-sub">${pctReal != null ? fmt(pctReal*100,0) + "% del saldo vRepro" : "—"}${S.saldo_favor > 0.5 ? " · neto de " + M(S.saldo_favor) + " en saldos a favor (no incluidos en las barras)" : ""}</div>
+          <div class="kpi-sub">${pctReal != null ? fmt(pctReal*100,0) + "% del saldo vRepro" : "—"}${S.favor > 0.5 ? " · neto de " + M(S.favor) + " en saldos a favor (no incluidos en las barras)" : ""}</div>
         </div>
         <div class="kpi-card">
           <div class="kpi-label">Con más de 90 días</div>
           <div class="kpi-big">${M(viejo)}</div>
-          <div class="kpi-sub">${S.real ? fmt(viejo/S.real*100,0) : "0"}% del pendiente real · riesgo de fuga</div>
+          <div class="kpi-sub">${S.real > 0 ? fmt(viejo/S.real*100,0) : "0"}% del pendiente real · riesgo de fuga</div>
         </div>
       </div>
       <div class="panel-title" style="margin-top:6px;">Pendiente real por antigüedad de la factura (MDP)</div>
       <div class="chart-box"><canvas id="chart-cxc-aging"></canvas></div>
     </div>
     <div class="panel">
-      <div class="panel-title">Pendiente real por mes de emisión (MDP)</div>
+      <div class="panel-title">Pendiente real por mes de emisión (MDP) · ${Q.A}</div>
+      <div class="patient-note" style="margin:0 0 4px;">En azul, el periodo elegido; en gris, el resto del año.</div>
       <div class="chart-box"><canvas id="chart-cxc-mes"></canvas></div>
       <div class="panel-title" style="margin-top:14px;">Por estatus del cruce</div>
       <table>
         <thead><tr><th>Estatus</th><th class="num">Facturas</th><th class="num">Pendiente real</th></tr></thead>
-        <tbody>${S.estatus.map(e=>`<tr><td>${e.e}</td><td class="num">${fmt(e.n,0)}</td><td class="num">${e.real < 0 ? "−" : ""}$${fmt(Math.abs(e.real),0)}</td></tr>`).join("")}</tbody>
+        <tbody>${S.est.map(e=>`<tr><td>${e.e}</td><td class="num">${fmt(e.n,0)}</td><td class="num">${e.real < -0.5 ? "−" : ""}$${fmt(Math.abs(e.real),0)}</td></tr>`).join("")}</tbody>
       </table>
     </div>`;
-  const noGrid = { grid:{ display:false }, ticks:{ font:{ size:11 } } };
   const mk = (id, labels, vals, colors) => {
     destroyChart(id);
     charts[id] = new Chart(document.getElementById(id).getContext("2d"), {
@@ -1919,21 +1977,19 @@ function buildCxc(){
       data:{ labels, datasets:[{ data: vals, backgroundColor: colors, borderRadius:4, maxBarThickness:34, _fmt: v => v.toFixed(2) }] },
       options:{ responsive:true, maintainAspectRatio:false, layout:{padding:{top:16}},
         plugins:{ legend:{ display:false }, tooltip:{ callbacks:{ label: c => "$" + fmt(c.raw*1e6,0) } } },
-        scales:{ y:{ display:false, beginAtZero:true, grace:"12%" }, x: noGrid } },
+        scales:{ y:{ display:false, beginAtZero:true, grace:"12%" }, x:{ grid:{ display:false }, ticks:{ font:{ size:11 } } } } },
     });
   };
-  mk("chart-cxc-aging", S.antiguedad.map(b=>b.k), S.antiguedad.map(b=>b.real/1e6), bkCol);
-  const pm = S.por_mes;
-  const top3 = pm.map(r=>r.real).slice().sort((a,b)=>b-a).slice(0,3);
-  mk("chart-cxc-mes", pm.map(r=>mesTxt(r.mes)), pm.map(r=>r.real/1e6), pm.map(r=> top3.includes(r.real) ? "#B66863" : "#7096B0"));
-  const SEDE = { CDMX:"CDMX", GDL:"GDL", MTP:"MTP" };
+  mk("chart-cxc-aging", X.bk_labels, S.bk.map(v=>v/1e6), bkCol);
+  const mr = Q.monthRows.slice().sort((a,b)=>a.m-b.m);
+  mk("chart-cxc-mes", mr.map(r=>mesTxt(Q.key(r.m))), mr.map(r=>r.d.bk.reduce((a,b)=>a+b,0)/1e6), mr.map(r=> Q.selMeses.includes(r.m) ? "#7096B0" : "#C9CDD3"));
   topEl.innerHTML = `
     <div class="panel">
-      <div class="panel-title">Las 10 facturas con mayor pendiente real</div>
+      <div class="panel-title">Las 10 facturas con mayor pendiente real · ${Q.label}</div>
       <div class="patient-note">Solo folio, sede y montos (sin paciente). El detalle por paciente está en el dashboard de conciliación. Metodología: pendiente real = saldo vRepro neto de notas de crédito − cobros ya registrados en tesorería − depósitos del paciente sin aplicar.</div>
       <table>
-        <thead><tr><th>Folio</th><th>Sede</th><th>Emisión</th><th class="num">Antigüedad</th><th class="num">Factura</th><th class="num">Saldo neto</th><th class="num">Pendiente real</th><th>Estatus</th></tr></thead>
-        <tbody>${S.top.map(r=>`<tr><td>${r.folio}</td><td>${SEDE[r.sede]||r.sede}</td><td>${mesTxt(r.mes)}</td><td class="num">${fmt(r.dias,0)} d</td><td class="num">$${fmt(r.total,0)}</td><td class="num">$${fmt(r.neto,0)}</td><td class="num"><b>$${fmt(r.real,0)}</b></td><td>${r.estatus}</td></tr>`).join("")}</tbody>
+        <thead><tr><th>Folio</th><th>Sede</th><th class="num">Antigüedad</th><th class="num">Factura</th><th class="num">Saldo neto</th><th class="num">Pendiente real</th><th>Estatus</th></tr></thead>
+        <tbody>${S.top.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td class="num">${fmt(r[2],0)} d</td><td class="num">$${fmt(r[3],0)}</td><td class="num">$${fmt(r[4],0)}</td><td class="num"><b>$${fmt(r[5],0)}</b></td><td>${X.estatus[r[6]]}</td></tr>`).join("")}</tbody>
       </table>
     </div>`;
 }
