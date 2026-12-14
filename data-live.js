@@ -230,7 +230,7 @@ window.MES_HIGHLIGHTS_CURADOS = MESES_12.indexOf(window.DATA.mes_actual) + 1;
 // Oct queda cerrado (Real) en la columna de octubre del ranking; AJUSTE_ATEN_OCT_2026 solo aplica a octubre.
 // 14-dic-2026: CORTE 13-DIC-2026 (diciembre, 13 días de Real: 1 al 13 dic). Ingresos (Sheet Base: Real $7.96M, proyección $14.08M = central con factor estacional), Atenciones (ATEN_PROY_DIC26_CORTE13), Pacientes, Servicios, Consultas (real 94, agenda 102, proyección 222; CONSULTAS_PROY, ranking y clase en data_clase.js), No Show (17.5%),
 // HubSpot (leads 867, citas 155, mecanismos, cohortes), Subrogación (pacientes) y Médicos (PorMedico/ConceptosPorMedico reconstruidos de cargos vRepro 1-13 dic; profesional de la línea, Enfermería/sin profesional = médico principal de la historia, fuera de roster = Sin médico asignado) al 13-dic.
-// IECH (data_iech.js) y Medifert (data_medifert.js) con sus reportes al 13-dic. Clínica Valle (data_cmv.js) sigue al 6-dic. La conversión a tratamiento (data_conv.js) sigue al corte 23-nov.
+// IECH (data_iech.js) y Medifert (data_medifert.js) con sus reportes al 13-dic. Clínica Valle (data_cmv.js) también al 13-dic. La conversión a tratamiento (data_conv.js) sigue al corte 23-nov.
 let CORTE_REAL_DIA = 13;
 const CORTE_HUBSPOT_DIA = 13; // HubSpot/mecanismos al corte 13-dic (Interesa2, fecha local del portal)
 const CORTE_MES = 12; // mes (1-12) al que corresponde CORTE_REAL_DIA
