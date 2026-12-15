@@ -1884,8 +1884,13 @@ function cxcSeleccion(){
   const agg = arr => {
     const o = { n: add(arr,d=>d.n), bruto: add(arr,d=>d.bruto), nc: add(arr,d=>d.nc), neto: add(arr,d=>d.neto), dep: add(arr,d=>d.dep), real: add(arr,d=>d.real), favor: add(arr,d=>d.favor) };
     o.bk = [0,1,2,3,4].map(i=>add(arr,d=>d.bk[i]));
-    const e = {}; arr.forEach(x=>x.d.est.forEach(r=>{ const k = r[0]; e[k] = e[k] || [0,0]; e[k][0] += r[1]; e[k][1] += r[2]; }));
-    o.est = Object.keys(e).map(k=>({ e: X.estatus[k], n: e[k][0], real: e[k][1] })).sort((a,b)=>Math.abs(b.real)-Math.abs(a.real));
+    const e = {}; arr.forEach(x=>x.d.est.forEach(r=>{ const k = r[0]; e[k] = e[k] || [0,0,0,0]; e[k][0] += r[1]; e[k][1] += r[2]; e[k][2] += r[3]; e[k][3] += r[4]; }));
+    o.est = Object.keys(e).map(k=>({ i: +k, e: X.estatus[k], n: e[k][0], real: e[k][1], dep: e[k][2], neto: e[k][3] })).sort((a,b)=>Math.abs(b.real)-Math.abs(a.real) || b.neto-a.neto);
+    const sv = {}; arr.forEach(x=>(x.d.sv||[]).forEach(r=>{ const k = r[0]; sv[k] = sv[k] || [0,0]; sv[k][0] += r[1]; sv[k][1] += r[2]; }));
+    o.sv = Object.keys(sv).map(k=>({ s: X.categorias[k], n: sv[k][0], real: sv[k][1] })).sort((a,b)=>b.real-a.real);
+    o.pac = new Set(); o.dpac = new Set(); o.dn = 0;
+    arr.forEach(x=>{ (x.d.pac||[]).forEach(i=>o.pac.add(i)); (x.d.dpac||[]).forEach(i=>o.dpac.add(i)); o.dn += (x.d.dn||0); });
+    o.posReal = o.bk.reduce((a,b)=>a+b,0);
     o.top = arr.flatMap(x=>x.d.top).sort((a,b)=>b[5]-a[5]).slice(0,10);
     return o;
   };
@@ -1914,7 +1919,7 @@ function buildCxc(){
     else {
       const viejo = Q.S.bk[3] + Q.S.bk[4];
       body = `<div class="kpi-big">${M(Q.S.real)} <span style="font-size:13px;font-weight:400;color:var(--axis);">pendiente real</span></div>
-        <div class="kpi-sub">${fmt(Q.S.n,0)} facturas con saldo · emitidas en ${Q.label}</div>
+        <div class="kpi-sub">${fmt(Q.S.n,0)} casos (facturas) · ${fmt(Q.S.pac.size,0)} pacientes · emitidas en ${Q.label}</div>
         <div class="kpi-badges"><span class="neutral">Cartera ${Q.A}: ${M(Q.ALL.real)}</span><span class="${viejo>0?"down":"neutral"}">&gt;90 días: ${M(viejo)}</span></div>`;
     }
     c.innerHTML = `<div class="kpi-label">Por cobrar (${scopeTxt})</div>${body}`;
@@ -1964,11 +1969,6 @@ function buildCxc(){
       <div class="panel-title">Pendiente real por mes de emisión (MDP) · ${Q.A}</div>
       <div class="patient-note" style="margin:0 0 4px;">En azul, el periodo elegido; en gris, el resto del año.</div>
       <div class="chart-box"><canvas id="chart-cxc-mes"></canvas></div>
-      <div class="panel-title" style="margin-top:14px;">Por estatus del cruce</div>
-      <table>
-        <thead><tr><th>Estatus</th><th class="num">Facturas</th><th class="num">Pendiente real</th></tr></thead>
-        <tbody>${S.est.map(e=>`<tr><td>${e.e}</td><td class="num">${fmt(e.n,0)}</td><td class="num">${e.real < -0.5 ? "−" : ""}$${fmt(Math.abs(e.real),0)}</td></tr>`).join("")}</tbody>
-      </table>
     </div>`;
   const mk = (id, labels, vals, colors) => {
     destroyChart(id);
@@ -1983,7 +1983,46 @@ function buildCxc(){
   mk("chart-cxc-aging", X.bk_labels, S.bk.map(v=>v/1e6), bkCol);
   const mr = Q.monthRows.slice().sort((a,b)=>a.m-b.m);
   mk("chart-cxc-mes", mr.map(r=>mesTxt(Q.key(r.m))), mr.map(r=>r.d.bk.reduce((a,b)=>a+b,0)/1e6), mr.map(r=> Q.selMeses.includes(r.m) ? "#7096B0" : "#C9CDD3"));
-  topEl.innerHTML = `
+  // ---- Lectura de depósitos + casos y servicios pendientes
+  const E = S.est, eIdx = i => E.find(x=>x.i===i) || { n:0, real:0, dep:0, neto:0 };
+  const eSin = eIdx(0), eAbo = eIdx(1), ePar = eIdx(2), eCub = eIdx(3);
+  const cobDep = S.neto > 0 ? S.dep / S.neto : null;
+  const gestion = eSin.real + eAbo.real;
+  const svTot = S.sv.reduce((a,x)=>a+x.real,0), svCasos = S.sv.reduce((a,x)=>a+x.n,0);
+  const maxSv = Math.max.apply(null, S.sv.map(x=>x.real).concat([1]));
+  const ticket = S.n > 0 ? S.posReal / S.n : 0;
+  const money = v => (v < -0.5 ? "−" : "") + "$" + fmt(Math.abs(v),0);
+  const depHtml = `
+    <div class="panel">
+      <div class="panel-title">Lectura de depósitos — ${scopeTxt} · ${Q.label}</div>
+      <div class="patient-kpi-row">
+        <div class="kpi-card"><div class="kpi-label">Depósitos sin aplicar</div><div class="kpi-big">${M(S.dep)}</div><div class="kpi-sub">${fmt(S.dpac.size,0)} pacientes · ${fmt(S.dn,0)} facturas con depósito</div></div>
+        <div class="kpi-card"><div class="kpi-label">Cubiertas al 100%</div><div class="kpi-big">${fmt(eCub.n,0)}</div><div class="kpi-sub">${M(eCub.neto)} de saldo ya cubierto por depósito · solo falta aplicarlo</div></div>
+        <div class="kpi-card"><div class="kpi-label">Cubiertas en parte</div><div class="kpi-big">${fmt(ePar.n,0)}</div><div class="kpi-sub">depósito ${M(ePar.dep)} · resta ${M(ePar.real)}</div></div>
+        <div class="kpi-card"><div class="kpi-label">Cobertura del saldo</div><div class="kpi-big">${cobDep != null ? fmt(cobDep*100,0) + "%" : "—"}</div><div class="kpi-sub">depósitos ÷ saldo vRepro neto (${M(S.neto)})</div></div>
+      </div>
+      <div class="patient-note" style="margin:6px 0 8px;"><b>Lectura:</b> al aplicar los depósitos la cartera baja de ${M(S.neto)} a ${M(S.real)}. Lo que realmente requiere gestión de cobro son ${fmt(eSin.n + eAbo.n,0)} facturas sin depósito (${M(gestion)}); las ${fmt(eCub.n + ePar.n,0)} con depósito se resuelven aplicando el anticipo.</div>
+      <table>
+        <thead><tr><th>Estatus</th><th class="num">Facturas</th><th class="num">Saldo neto</th><th class="num">Depósito</th><th class="num">Pendiente real</th></tr></thead>
+        <tbody>${E.map(e=>`<tr><td>${e.e}</td><td class="num">${fmt(e.n,0)}</td><td class="num">${money(e.neto)}</td><td class="num">${e.dep > 0.5 ? "$" + fmt(e.dep,0) : "—"}</td><td class="num"><b>${money(e.real)}</b></td></tr>`).join("")}</tbody>
+      </table>
+    </div>`;
+  const svHtml = `
+    <div class="panel">
+      <div class="panel-title">Qué falta por cobrar — casos y servicios · ${Q.label}</div>
+      <div class="patient-kpi-row">
+        <div class="kpi-card"><div class="kpi-label">Casos por cobrar</div><div class="kpi-big">${fmt(S.n,0)}</div><div class="kpi-sub">facturas con pendiente real &gt; $0.50</div></div>
+        <div class="kpi-card"><div class="kpi-label">Pacientes distintos</div><div class="kpi-big">${fmt(S.pac.size,0)}</div><div class="kpi-sub">${S.pac.size > 0 ? fmt(S.n/S.pac.size,1) : "0"} facturas por paciente</div></div>
+        <div class="kpi-card"><div class="kpi-label">Pendiente promedio</div><div class="kpi-big">$${fmt(ticket,0)}</div><div class="kpi-sub">por factura con saldo</div></div>
+        <div class="kpi-card"><div class="kpi-label">Mayor servicio</div><div class="kpi-big" style="font-size:15px;line-height:1.25;">${S.sv.length ? S.sv[0].s : "—"}</div><div class="kpi-sub">${S.sv.length && svTot > 0 ? fmt(S.sv[0].real/svTot*100,0) + "% del pendiente · " + fmt(S.sv[0].n,0) + " casos" : ""}</div></div>
+      </div>
+      <table>
+        <thead><tr><th>Servicio</th><th class="num">Casos</th><th class="num">Pendiente real</th><th class="num">%</th><th style="width:26%;"></th></tr></thead>
+        <tbody>${S.sv.map(x=>`<tr><td>${x.s}</td><td class="num">${fmt(x.n,0)}</td><td class="num"><b>$${fmt(x.real,0)}</b></td><td class="num">${svTot > 0 ? fmt(x.real/svTot*100,0) : 0}%</td><td><div style="height:8px;border-radius:4px;background:#7096B0;width:${Math.max(2,Math.round(x.real/maxSv*100))}%;"></div></td></tr>`).join("")}</tbody>
+      </table>
+      <div class="patient-note" style="margin-top:8px;">Servicio según los cargos de cada factura; si una factura mezcla servicios, su pendiente se reparte en proporción al importe de cada cargo (por eso la suma de casos por servicio, ${fmt(svCasos,0)}, puede ser mayor que ${fmt(S.n,0)} casos). Farmacia incluye medicamentos; los estudios de laboratorio se agrupan en Laboratorio y estudios.</div>
+    </div>`;
+  topEl.innerHTML = `<div class="grid-2" style="margin-bottom:16px;">${depHtml}${svHtml}</div>
     <div class="panel">
       <div class="panel-title">Las 10 facturas con mayor pendiente real · ${Q.label}</div>
       <div class="patient-note">Solo folio, sede y montos (sin paciente). El detalle por paciente está en el dashboard de conciliación. Metodología: pendiente real = saldo vRepro neto de notas de crédito − cobros ya registrados en tesorería − depósitos del paciente sin aplicar.</div>
