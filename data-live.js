@@ -228,7 +228,7 @@ window.MES_HIGHLIGHTS_CURADOS = MESES_12.indexOf(window.DATA.mes_actual) + 1;
 // Atenciones = max(Real, promedio(Real/share al día 2, Real + peso restante x ritmo U3M)); Pacientes = Atenciones x ratio ago-oct.
 // Consultas: sin agenda leída para nov 3-30; proyección por RITMO (Real + peso restante x ritmo U3M por día hábil equivalente) = 299.
 // Oct queda cerrado (Real) en la columna de octubre del ranking; AJUSTE_ATEN_OCT_2026 solo aplica a octubre.
-// 15-dic-2026: CORTE 14-DIC-2026 (diciembre, 14 días de Real: 1 al 14 dic). Ingresos (Sheet Base: Real $9.15M, proyección $13.79M = central con factor estacional; CDMX 0.56 por patrón dic-25, GDL 0.50, MTP 0.51), Atenciones (ATEN_PROY_DIC26_CORTE14), Pacientes, Servicios, Consultas (real 102, agenda 109, proyección 228; CONSULTAS_PROY, ranking y clase en data_clase.js), No Show (17.1%),
+// 15-dic-2026: CORTE 14-DIC-2026 (diciembre, 14 días de Real: 1 al 14 dic). Ingresos (Sheet Base: Real $9.15M, proyección $14.09M = central con factor estacional; CDMX 0.615 (patrón dic-25 0.56 ajustado por tendencia YoY), GDL 0.42, MTP 0.51), Atenciones (ATEN_PROY_DIC26_CORTE14), Pacientes, Servicios, Consultas (real 102, agenda 109, proyección 228; CONSULTAS_PROY, ranking y clase en data_clase.js), No Show (17.1%),
 // HubSpot (leads 947, citas 184, mecanismos, cohortes), Subrogación (pacientes) y Médicos (PorMedico/ConceptosPorMedico/ConceptosMensual reconstruidos de cargos vRepro 1-14 dic; profesional de la línea, Enfermería/sin profesional = médico principal de la historia, fuera de roster = Sin médico asignado) al 14-dic.
 // Medifert (data_medifert.js) con su reporte al 14-dic. IECH (data_iech.js) y Clínica Valle (data_cmv.js) siguen al 13-dic (sin reporte nuevo). La conversión a tratamiento (data_conv.js) sigue a su corte anterior (7-dic).
 let CORTE_REAL_DIA = 14;
@@ -1186,7 +1186,7 @@ function buildMonthlyRealMetric(rows, anio = ANIO_VIGENTE, esAtenciones = false,
     // Pacientes = Atenciones x razón pacientes/atención (arriba). Se ignora si cambia el corte o el mes.
     // DICIEMBRE 2026 (15-dic-2026, corte 14-dic; antes corte 13-dic: 1982/416/163): Atenciones proyectadas con la mezcla ritmo del mes / histórico sep–nov (a = Wel/(Wel+10)), sin líneas de almacenamiento,
     // con factor estacional de diciembre (dic-25 vs sep–nov-25). Pacientes = Atenciones x razón (RATIO_PACIENTES_DIC26, abajo). Se ignora si cambia el corte o el mes.
-    const ATEN_PROY_DIC26_CORTE14 = { CDMX: 1843, GDL: 427, MTP: 163 };
+    const ATEN_PROY_DIC26_CORTE14 = { CDMX: 1910, GDL: 403, MTP: 163 };
     if (esAtenciones && anio === 2026 && MES_VIGENTE === 12 && CORTE_REAL_DIA === 14 && ATEN_PROY_DIC26_CORTE14[sede]) {
       return Math.max(actual, ATEN_PROY_DIC26_CORTE14[sede]);
     }

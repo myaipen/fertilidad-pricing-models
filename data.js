@@ -29,6 +29,7 @@
 // ACTUALIZADO 14-dic-2026: CORTE 13-dic-2026 (diciembre, días 1 al 13). Ingresos, Atenciones, Pacientes, Servicios, Consultas (incl. clase Fertilidad/Ginecología en data_clase.js), No Show, ranking, HubSpot, Subrogación (pacientes) y Highlights al 13-dic. IECH (data_iech.js) y Medifert (data_medifert.js) con sus reportes del 13-dic. Clínica Valle (data_cmv.js) también al 13-dic: real $0.59M, proyección $1.28M (antes $1.42M al 6-dic).
 // ACTUALIZADO 15-dic-2026: CORTE 14-dic-2026 (diciembre, días 1 al 14). Ingresos, Atenciones, Pacientes, Servicios, Consultas (incl. clase Fertilidad/Ginecología en data_clase.js), No Show, ranking, HubSpot, Subrogación (pacientes) y Highlights al 14-dic. Medifert (data_medifert.js) con su reporte del 14-dic. IECH (data_iech.js) sigue al 13-dic y Clínica Valle (data_cmv.js) al 6-dic (sin reporte nuevo).
 // ACTUALIZADO 15-dic-2026: CORTE 14-dic-2026 (diciembre, días 1 al 14). Ingresos, Atenciones, Pacientes, Servicios, Consultas (incl. clase Fertilidad/Ginecología en data_clase.js), No Show, ranking, HubSpot, Subrogación (pacientes) y Highlights al 14-dic. Medifert (data_medifert.js) con su reporte del 14-dic. IECH (data_iech.js) sigue al 13-dic y Clínica Valle (data_cmv.js) al 6-dic (sin reporte nuevo).
+// ACTUALIZADO 15-dic-2026: CORTE 14-dic-2026 (diciembre, días 1 al 14). Ingresos, Atenciones, Pacientes, Servicios, Consultas (incl. clase Fertilidad/Ginecología en data_clase.js), No Show, ranking, HubSpot, Subrogación (pacientes) y Highlights al 14-dic. Medifert (data_medifert.js) con su reporte del 14-dic. IECH (data_iech.js) sigue al 13-dic y Clínica Valle (data_cmv.js) al 6-dic (sin reporte nuevo).
 window.DATA = {
   "corte": "14-dic-2026",
   "meses_hist": [
@@ -62,10 +63,10 @@ window.DATA = {
         19.29
       ],
       "actual": 9.15,
-      "proy": 13.79,
-      "vsLM": -29,
-      "vsU3M": -19,
-      "nota": "DICIEMBRE AL CORTE DEL 14-DIC (11.1 de 23.2 días ponderados; Real = $9,150,599 sin IVA: CDMX $7.71M, Guadalajara $0.95M y Metepec $0.50M). Proyección $13.79M (rango $13.79M–$17.59M, el alto = sin ajuste estacional): -29% vs noviembre ($19.29M). Método: Real + días ponderados restantes × ritmo base, con ritmo base = mezcla de los 14 primeros días y el histórico sep–nov (peso 50% al ritmo del mes: a = Wel/(Wel+10)), SIN almacenamientos/renovaciones de gametos y SIN subrogación; cola de almacenamientos según el promedio sep–nov; subrogación = real + 50% del promedio sep–nov por el resto del mes. Pesos de días: lun–vie 1, sáb 0.55, dom 0; feriados (25-dic) 0; 24 y 31-dic 0.5 (supuesto). Factor estacional de diciembre sobre el remanente: GDL 0.50 y MTP 0.51 (dic-25 cayó -54% y -42% vs nov-25) y, desde el corte del 14-dic, CDMX 0.56 (en dic-25 las ventas por día ponderado del 15 al 31 fueron 56% de las del 1 al 14: el 24-dic ≈ 0.2 de un día normal, 26–30 ≈ 0.15–0.25 y el 31 ≈ 0.03; antes 0.74); una sola observación, por eso se publica también el rango alto. El lunes 14-dic aportó $1.19M (158 líneas de cargo; $0.53M de PGT-A, congelación de embriones y paquetes FIV con 3 transferencias); el 15-dic no se incluye (día parcial). Los días 1–13 no tuvieron cambios vs el corte anterior."
+      "proy": 14.09,
+      "vsLM": -27,
+      "vsU3M": -17,
+      "nota": "DICIEMBRE AL CORTE DEL 14-DIC (11.1 de 23.2 días ponderados; Real = $9,150,599 sin IVA: CDMX $7.71M, Guadalajara $0.95M y Metepec $0.50M). Proyección $14.09M (rango $14.09M–$17.59M, el alto = sin ajuste estacional): -27% vs noviembre ($19.29M). Método: Real + días ponderados restantes × ritmo base, con ritmo base = mezcla de los 14 primeros días y el histórico sep–nov (peso 50% al ritmo del mes: a = Wel/(Wel+10)), SIN almacenamientos/renovaciones de gametos y SIN subrogación; cola de almacenamientos según el promedio sep–nov; subrogación = real + 50% del promedio sep–nov por el resto del mes. Pesos de días: lun–vie 1, sáb 0.55, dom 0; feriados (25-dic) 0; 24 y 31-dic 0.5 (supuesto). Factor estacional de diciembre sobre el remanente: CDMX 0.615 (el patrón de dic-25 daría 0.56: ventas por día ponderado del 15 al 31 = 56% de las del 1 al 14, con el 24-dic ≈ 0.2 de un día normal, 26–30 ≈ 0.15–0.25 y el 31 ≈ 0.03; se ajustó al alza por la tendencia: CDMX viene 1.5–1.9× vs 2025 en sep–nov y 1.96× en 1–14 dic, y la proyección equivale a ≈1.8× dic-25), GDL 0.42 (antes 0.50; ajuste a la baja) y MTP 0.51 (dic-25 cayó -42% vs nov-25); una sola observación, por eso se publica también el rango alto. El lunes 14-dic aportó $1.19M (158 líneas de cargo; $0.53M de PGT-A, congelación de embriones y paquetes FIV con 3 transferencias); el 15-dic no se incluye (día parcial). Los días 1–13 no tuvieron cambios vs el corte anterior."
     },
     "atenciones": {
       "hist": [
@@ -82,10 +83,10 @@ window.DATA = {
         3574
       ],
       "actual": 1543,
-      "proy": 2433,
-      "vsLM": -32,
-      "vsU3M": -29,
-      "nota": "Real al 14-dic: 1,543 líneas de cargo (CDMX 1,161, GDL 275, MTP 107). Proyección 2,433 (ritmo del mes mezclado con el histórico sep–nov, sin líneas de almacenamiento, con el mismo factor estacional): -32% vs noviembre (3,574)."
+      "proy": 2476,
+      "vsLM": -31,
+      "vsU3M": -28,
+      "nota": "Real al 14-dic: 1,543 líneas de cargo (CDMX 1,161, GDL 275, MTP 107). Proyección 2,476 (ritmo del mes mezclado con el histórico sep–nov, sin líneas de almacenamiento, con el mismo factor estacional): -31% vs noviembre (3,574)."
     },
     "pacientes": {
       "hist": [
@@ -102,10 +103,10 @@ window.DATA = {
         1084
       ],
       "actual": 573,
-      "proy": 738,
-      "vsLM": -32,
-      "vsU3M": -34,
-      "nota": "Real al 14-dic: 573 pacientes únicos (CDMX 434, GDL 110, MTP 29; suma por sede). Proyección 738 = atenciones proyectadas × razón pacientes/atención de la sede: -32% vs noviembre (1,084)."
+      "proy": 748,
+      "vsLM": -31,
+      "vsU3M": -33,
+      "nota": "Real al 14-dic: 573 pacientes únicos (CDMX 434, GDL 110, MTP 29; suma por sede). Proyección 748 = atenciones proyectadas × razón pacientes/atención de la sede: -31% vs noviembre (1,084)."
     },
     "consultas": {
       "hist": [
@@ -166,10 +167,10 @@ window.DATA = {
           16.64
         ],
         "actual": 7.708,
-        "proy": 11.616,
-        "vsLM": -30,
-        "vsU3M": -20,
-        "nota": "Real al 14-dic $7.71M; proyección $11.62M (-30% vs noviembre, $16.64M); factor estacional 0.56 (patrón dic-25: caída fuerte del 24 al 31); proyectada subrogación $1.05M. Subrogación real $0.84M (3 paquetes All Inclusive + 1 paquete con donante en fresco). Incluye PGT-A (9, 11 y 14-dic)."
+        "proy": 12,
+        "vsLM": -28,
+        "vsU3M": -18,
+        "nota": "Real al 14-dic $7.71M; proyección $12.00M (-28% vs noviembre, $16.64M); factor estacional 0.615 (el patrón dic-25 daría 0.56: caída fuerte del 24 al 31; se ajustó al alza por la tendencia YoY de CDMX, ≈1.8× dic-25); proyectada subrogación $1.08M. Subrogación real $0.84M (3 paquetes All Inclusive + 1 paquete con donante en fresco). Incluye PGT-A (9, 11 y 14-dic)."
       },
       "atenciones": {
         "hist": [
@@ -186,9 +187,9 @@ window.DATA = {
           2717
         ],
         "actual": 1161,
-        "proy": 1843,
-        "vsLM": -32,
-        "vsU3M": -29
+        "proy": 1910,
+        "vsLM": -30,
+        "vsU3M": -26
       },
       "pacientes": {
         "hist": [
@@ -205,9 +206,9 @@ window.DATA = {
           743
         ],
         "actual": 434,
-        "proy": 504,
-        "vsLM": -32,
-        "vsU3M": -35
+        "proy": 523,
+        "vsLM": -30,
+        "vsU3M": -33
       },
       "consultas": {
         "hist": [
@@ -267,10 +268,10 @@ window.DATA = {
           2.33
         ],
         "actual": 0.945,
-        "proy": 1.472,
-        "vsLM": -37,
-        "vsU3M": -24,
-        "nota": "Real al 14-dic $0.95M; proyección $1.47M (-37% vs noviembre, $2.33M). Incluye donante en fresco Ovodonors $87K (1-dic) y donante de esperma en fresco $35K; la carga/cancelación de PGT-A del 1-dic netea en cero. El 14-dic sumó $0.17M (farmacia, congelación de óvulos y captura/fertilización)."
+        "proy": 1.388,
+        "vsLM": -40,
+        "vsU3M": -29,
+        "nota": "Real al 14-dic $0.95M; proyección $1.39M (-40% vs noviembre, $2.33M; factor estacional 0.42, ajuste a la baja vs 0.50). Incluye donante en fresco Ovodonors $87K (1-dic) y donante de esperma en fresco $35K; la carga/cancelación de PGT-A del 1-dic netea en cero. El 14-dic sumó $0.17M (farmacia, congelación de óvulos y captura/fertilización)."
       },
       "atenciones": {
         "hist": [
@@ -287,9 +288,9 @@ window.DATA = {
           664
         ],
         "actual": 275,
-        "proy": 427,
-        "vsLM": -36,
-        "vsU3M": -32
+        "proy": 403,
+        "vsLM": -39,
+        "vsU3M": -36
       },
       "pacientes": {
         "hist": [
@@ -306,9 +307,9 @@ window.DATA = {
           265
         ],
         "actual": 110,
-        "proy": 170,
-        "vsLM": -36,
-        "vsU3M": -35
+        "proy": 161,
+        "vsLM": -39,
+        "vsU3M": -39
       },
       "consultas": {
         "hist": [
@@ -457,199 +458,199 @@ window.DATA = {
     "total": [
       {
         "nombre": "Congelación de Gametos",
-        "valor": 3.29,
-        "vsLM": -15,
-        "vsU3M": -10
+        "valor": 3.35,
+        "vsLM": -13,
+        "vsU3M": -8
       },
       {
         "nombre": "Laboratorio",
-        "valor": 2.91,
-        "vsLM": 9,
-        "vsU3M": 12
+        "valor": 2.96,
+        "vsLM": 10,
+        "vsU3M": 14
       },
       {
         "nombre": "Tratamientos FIV/ICSI",
-        "valor": 2.69,
-        "vsLM": -42,
-        "vsU3M": -34
+        "valor": 2.77,
+        "vsLM": -41,
+        "vsU3M": -32
       },
       {
         "nombre": "Farmacia",
-        "valor": 2.69,
-        "vsLM": -36,
-        "vsU3M": -22
+        "valor": 2.76,
+        "vsLM": -34,
+        "vsU3M": -20
       },
       {
         "nombre": "Subrogación",
-        "valor": 1.06,
-        "vsLM": -46,
-        "vsU3M": -28
+        "valor": 1.08,
+        "vsLM": -45,
+        "vsU3M": -27
       },
       {
         "nombre": "Donación",
-        "valor": 0.44,
-        "vsLM": -61,
-        "vsU3M": -49
+        "valor": 0.46,
+        "vsLM": -59,
+        "vsU3M": -47
       },
       {
         "nombre": "Procedimientos / Quirúrgicos",
-        "valor": 0.32,
-        "vsLM": 36,
-        "vsU3M": 5
+        "valor": 0.33,
+        "vsLM": 38,
+        "vsU3M": 7
       },
       {
         "nombre": "Consultas",
         "valor": 0.29,
-        "vsLM": -32,
-        "vsU3M": -34
+        "vsLM": -33,
+        "vsU3M": -35
       },
       {
         "nombre": "Imágenes",
         "valor": 0.08,
-        "vsLM": 12,
-        "vsU3M": -17
+        "vsLM": 14,
+        "vsU3M": -15
       },
       {
         "nombre": "Wellness",
         "valor": 0.02,
-        "vsLM": -55,
-        "vsU3M": -60
+        "vsLM": -54,
+        "vsU3M": -59
       },
       {
         "nombre": "Otros",
         "valor": 0.01,
-        "vsLM": -79,
-        "vsU3M": -73
+        "vsLM": -77,
+        "vsU3M": -71
       }
     ],
     "CDMX": [
       {
         "nombre": "Congelación de Gametos",
-        "valor": 2.86,
-        "vsLM": -15,
-        "vsU3M": -8
+        "valor": 2.95,
+        "vsLM": -12,
+        "vsU3M": -5
       },
       {
         "nombre": "Laboratorio",
-        "valor": 2.65,
-        "vsLM": 22,
-        "vsU3M": 19
+        "valor": 2.71,
+        "vsLM": 25,
+        "vsU3M": 21
       },
       {
         "nombre": "Farmacia",
-        "valor": 2.22,
-        "vsLM": -40,
-        "vsU3M": -26
+        "valor": 2.3,
+        "vsLM": -38,
+        "vsU3M": -23
       },
       {
         "nombre": "Tratamientos FIV/ICSI",
-        "valor": 2.1,
-        "vsLM": -47,
-        "vsU3M": -40
+        "valor": 2.2,
+        "vsLM": -44,
+        "vsU3M": -37
       },
       {
         "nombre": "Subrogación",
-        "valor": 1.05,
-        "vsLM": -45,
-        "vsU3M": -28
+        "valor": 1.08,
+        "vsLM": -44,
+        "vsU3M": -26
       },
       {
         "nombre": "Donación",
-        "valor": 0.29,
-        "vsLM": -72,
-        "vsU3M": -61
+        "valor": 0.31,
+        "vsLM": -70,
+        "vsU3M": -58
       },
       {
         "nombre": "Procedimientos / Quirúrgicos",
-        "valor": 0.22,
-        "vsLM": 19,
-        "vsU3M": -14
+        "valor": 0.23,
+        "vsLM": 23,
+        "vsU3M": -11
       },
       {
         "nombre": "Consultas",
         "valor": 0.15,
-        "vsLM": -22,
-        "vsU3M": -30
+        "vsLM": -19,
+        "vsU3M": -27
       },
       {
         "nombre": "Imágenes",
-        "valor": 0.05,
-        "vsLM": 22,
-        "vsU3M": -24
+        "valor": 0.06,
+        "vsLM": 26,
+        "vsU3M": -21
       },
       {
         "nombre": "Otros",
         "valor": 0.01,
-        "vsLM": -81,
-        "vsU3M": -73
+        "vsLM": -79,
+        "vsU3M": -70
       },
       {
         "nombre": "Wellness",
         "valor": 0.01,
-        "vsLM": -59,
-        "vsU3M": -64
+        "vsLM": -56,
+        "vsU3M": -62
       }
     ],
     "GDL": [
       {
         "nombre": "Congelación de Gametos",
-        "valor": 0.35,
-        "vsLM": -30,
-        "vsU3M": -32
+        "valor": 0.32,
+        "vsLM": -35,
+        "vsU3M": -37
       },
       {
         "nombre": "Tratamientos FIV/ICSI",
-        "valor": 0.3,
-        "vsLM": -58,
-        "vsU3M": -29
+        "valor": 0.28,
+        "vsLM": -61,
+        "vsU3M": -33
       },
       {
         "nombre": "Farmacia",
-        "valor": 0.23,
-        "vsLM": -13,
-        "vsU3M": -17
+        "valor": 0.22,
+        "vsLM": -18,
+        "vsU3M": -21
       },
       {
         "nombre": "Laboratorio",
-        "valor": 0.22,
-        "vsLM": -53,
-        "vsU3M": -28
+        "valor": 0.2,
+        "vsLM": -55,
+        "vsU3M": -32
       },
       {
         "nombre": "Donación",
         "valor": 0.15,
-        "vsLM": 72,
-        "vsU3M": 22
+        "vsLM": 67,
+        "vsU3M": 19
       },
       {
         "nombre": "Consultas",
-        "valor": 0.12,
-        "vsLM": -42,
-        "vsU3M": -42
+        "valor": 0.11,
+        "vsLM": -46,
+        "vsU3M": -45
       },
       {
         "nombre": "Procedimientos / Quirúrgicos",
         "valor": 0.08,
-        "vsLM": 55,
-        "vsU3M": 60
+        "vsLM": 51,
+        "vsU3M": 56
       },
       {
         "nombre": "Imágenes",
         "valor": 0.02,
-        "vsLM": 34,
-        "vsU3M": 36
+        "vsLM": 30,
+        "vsU3M": 32
       },
       {
         "nombre": "Wellness",
         "valor": 0.01,
-        "vsLM": -43,
-        "vsU3M": -47
+        "vsLM": -47,
+        "vsU3M": -51
       },
       {
         "nombre": "Subrogación",
         "valor": 0,
-        "vsLM": -91,
-        "vsU3M": -87
+        "vsLM": -93,
+        "vsU3M": -89
       }
     ],
     "MTP": [
@@ -705,19 +706,19 @@ window.DATA = {
   },
   "highlights": {
     "total": [
-      "Diciembre al corte del 14-dic: $9.15M reales sin IVA (CDMX $7.71M, GDL $0.95M, MTP $0.50M); proyección al cierre $13.79M (-29% vs noviembre, $19.29M). La proyección incorpora estacionalidad de diciembre (en 2025 diciembre cayó 26% en CDMX, 54% en GDL y 42% en MTP vs noviembre); sin ajuste estacional el escenario alto es $17.59M. En CDMX el factor es 0.56 (patrón de dic-25: el 24, 26 y 29–31 vendieron entre 3% y 25% de un día normal).",
+      "Diciembre al corte del 14-dic: $9.15M reales sin IVA (CDMX $7.71M, GDL $0.95M, MTP $0.50M); proyección al cierre $14.09M (-27% vs noviembre, $19.29M). La proyección incorpora estacionalidad de diciembre (en 2025 diciembre cayó 26% en CDMX, 54% en GDL y 42% en MTP vs noviembre); sin ajuste estacional el escenario alto es $17.59M. En CDMX el factor es 0.615 (el patrón de dic-25 daría 0.56: el 24, 26 y 29–31 vendieron entre 3% y 25% de un día normal; se ajustó al alza por la tendencia YoY, ≈1.8× dic-25) y en GDL 0.42.",
       "Días fuertes: martes 2-dic ($1.57M, con $0.74M de renovaciones/almacenamiento de gametos en CDMX), viernes 4-dic ($1.31M) y lunes 14-dic ($1.19M, con $0.53M de PGT-A en CDMX). La semana del 7 al 13-dic cerró en $3.81M (30-nov al 6-dic: $6.22M); la semana en curso (desde el 14-dic) lleva $1.19M.",
-      "Por servicio (proyección): Congelación de Gametos $3.29M, Laboratorio $2.91M, Tratamientos FIV/ICSI $2.69M, Farmacia $2.69M, Subrogación $1.06M. Subrogación real a la fecha $0.84M (4 programas + 1 valoración).",
-      "Atenciones 1,543 reales (2,433 proyectadas) y Pacientes únicos 573 (738 proyectados).",
+      "Por servicio (proyección): Congelación de Gametos $3.35M, Laboratorio $2.96M, Tratamientos FIV/ICSI $2.77M, Farmacia $2.76M, Subrogación $1.08M. Subrogación real a la fecha $0.84M (4 programas + 1 valoración).",
+      "Atenciones 1,543 reales (2,476 proyectadas) y Pacientes únicos 573 (748 proyectados).",
       "Consultas de primera vez 102 al 14-dic (proyección 228: Fertilidad 162 / Ginecología 66); HubSpot (Interesa2): 947 leads y 184 citas agendadas (19% al corte; el mes es parcial). Ver cada sección (corte 14-dic)."
     ],
     "CDMX": [
-      "CDMX al corte del 14-dic: $7.71M reales sin IVA (66% de la proyección de $11.62M); la proyección usa el patrón de dic-25 (factor 0.56 sobre el remanente: el 24, 26 y 29–31 casi no se vende).",
+      "CDMX al corte del 14-dic: $7.71M reales sin IVA (64% de la proyección de $12.00M); factor 0.615 sobre el remanente: el patrón de dic-25 (0.56; el 24, 26 y 29–31 casi no se vende) ajustado al alza por la tendencia YoY de CDMX (≈1.8× dic-25).",
       "1,161 atenciones y 434 pacientes únicos al 14-dic. Consultas de primera vez: 57 reales (proyección 126, -34% vs noviembre); No Show 18.6% (13 de 70 citas).",
       "HubSpot (Interesa2) al 14-dic (Ciudad de México + Benito Juárez): 393 leads y 87 citas agendadas (22% de conversión al corte; en noviembre cerró en 32%). El mes es parcial: los deals recientes aún no completan su ventana para agendar."
     ],
     "GDL": [
-      "Guadalajara al 14-dic: $0.95M reales sin IVA; proyección $1.47M (dic-25 cayó 54% vs nov-25 en GDL).",
+      "Guadalajara al 14-dic: $0.95M reales sin IVA; proyección $1.39M (factor 0.42; dic-25 cayó 54% vs nov-25 en GDL).",
       "275 atenciones y 110 pacientes únicos al 14-dic. Consultas de primera vez: 36 reales (proyección 79, -35% vs noviembre); No Show 5.3% (2 de 38 citas). Ginecología pesa más aquí.",
       "HubSpot (Interesa2) al 14-dic (Guadalajara + Puerto Vallarta + Sahuayo): 304 leads y 55 citas agendadas (18% de conversión al corte; en noviembre 21%). El mes es parcial."
     ],
