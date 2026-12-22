@@ -2751,6 +2751,16 @@ function ajustarConsultasProyUI() {
   if (!cont) return;
   const sub = cont.previousElementSibling;
   let nota = document.getElementById("consultas-proy-nota");
+  if (typeof currentScope !== "undefined" && currentScope === "IECH") { // IECH (Obispado): consultas asistidas con su propio panel; solo se corrige "Real a la fecha" del KPI
+    if (nota) nota.remove();
+    try {
+      if (typeof currentPeriod !== "undefined" && currentPeriod === "mes") {
+        const rm = Number(monthlySeries("IECH", "consultas").real);
+        if (isFinite(rm)) document.querySelectorAll("#kpi-row .kpi-card").forEach(c => { const l = c.querySelector(".kpi-label"), sb = c.querySelector(".kpi-sub"); if (l && /Consultas/.test(l.textContent) && sb && /Real a la fecha/.test(sb.textContent)) sb.textContent = "Real a la fecha: " + Math.round(rm); });
+      }
+    } catch (_) {}
+    return;
+  }
   if (!consultasProyActiva()) { if (nota) nota.remove(); try { aplicarBJCerrado(); } catch (_) {} return; }
   if (sub && sub.classList.contains("section-sub")) {
     sub.textContent = "Consultas terminadas (real) + agenda pendiente × show rate + citas nuevas esperadas para completar el mes";

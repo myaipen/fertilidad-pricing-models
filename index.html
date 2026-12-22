@@ -532,6 +532,19 @@ function mergeAtPacIech(fi, key){
   const lmOk = m > 1 && per(m-1), u3ok = m > 3 && per(m-1) && per(m-2) && per(m-3);
   return Object.assign({}, fi, { hist, actual, proy, vsLM: lmOk ? pctOrNull(proy, lmOf(hist)) : null, vsU3M: u3ok ? pctOrNull(proy, u3Of(hist)) : null, vsLY:null, nomLY:null, _iech:true });
 }
+// Consultas IECH (Obispado): citas con asistencia registrada (ASIS.=1), por mes de la cita. Fuente: window.IECH.consultas (agregado, sin datos de pacientes).
+function iechConsMonth(m){
+  const I = window.IECH, C = I && I.consultas; if (!C) return null;
+  if (m === C.cur.mes) return { real:C.cur.real, proy:C.cur.proy, bajo:C.cur.bajo, alto:C.cur.alto, det:C.mensual[String(m)] };
+  const x = C.mensual[String(m)]; return x ? { real:x.asis, proy:x.asis, det:x } : null;
+}
+function iechConsObj(){ // forma de monthlySeries("consultas"): {hist, real, agendado, vsLM, vsU3M}
+  const m = window.getMesVigente(), c = iechConsMonth(m); if (!c) return null;
+  const hist = []; for (let i=1;i<m;i++){ const x = iechConsMonth(i); hist.push(x ? x.proy : null); }
+  const lm = hist.length ? hist[hist.length-1] : null;
+  const u3 = hist.slice(-3), u3ok = u3.length === 3 && u3.every(v=>v!=null);
+  return { hist, real:c.real, agendado:c.proy - c.real, vsLM:pctOrNull(c.proy, lm), vsU3M: u3ok ? pctOrNull(c.proy, u3.reduce((x,y)=>x+y,0)/3) : null, vsLY:null, nomLY:null, _iech:true };
+}
 function monthlySeries(scope, key){
   if (key === "ingresos" && (scope === "MEDI_CDMX" || scope === "MEDI_MTY") && satOn("MEDI")) return mediCityObj(scope === "MEDI_CDMX" ? "CDMX" : "MTY");
   if (key === "ingresos" && iechOn()){
@@ -544,7 +557,8 @@ function monthlySeries(scope, key){
     if (scope === "IECH") return satOn("IECH") ? iechAtPacObj(key) : null;
     if (scope === "total" && satOn("IECH")) return mergeAtPacIech(D.total[key], key);
   }
-  if (isSatScope(scope)) return null;   // Consultas y demás: no aplican a IECH / Clínica Valle
+  if (key === "consultas" && scope === "IECH") return satOn("IECH") ? iechConsObj() : null;   // Consultas asistidas de Obispado
+  if (isSatScope(scope)) return null;   // Consultas y demás: no aplican a Clínica Valle / Medifert (ni HubSpot, Subrogación, etc. en IECH)
   const base = scope === "total" ? D.total : D.sedes[scope];
   return base[key]; // {hist:[7], actual, proy, vsLM, vsU3M}
 }
@@ -781,11 +795,10 @@ function buildKPIs(){
     { label:"Ingresos (MDP)", series: buildSeries("monthly", currentScope, {key:"ingresos", fineKey:"ingresos"}), dec:1, prefix:"$", suffix:"M" },
     { label:"Atenciones", series: buildSeries("monthly", currentScope, {key:"atenciones", fineKey:"atenciones"}), dec:0, prefix:"", suffix:"" },
     { label:"Pacientes Únicos", series: buildSeries("monthly", currentScope, {key:"pacientes", fineKey:"pacientes"}), dec:0, prefix:"", suffix:"" },
-    { label:(iechOn() && !isSatScope(currentScope)) ? "Consultas (solo CDMX, GDL, MTP)" : "Consultas", series: isSatScope(currentScope) ? null : buildConsultasSeries(currentScope), dec:0, prefix:"", suffix:"" },
+    { label: currentScope === "IECH" ? "Consultas asistidas" : ((iechOn() && !isSatScope(currentScope)) ? "Consultas (solo CDMX, GDL, MTP)" : "Consultas"), series: (isSatScope(currentScope) && currentScope !== "IECH") ? null : buildConsultasSeries(currentScope), dec:0, prefix:"", suffix:"" },
   ];
   const el = document.getElementById("kpi-row");
   if (soloIngScope(currentScope)) items.splice(1);
-  else if (currentScope === "IECH") items.splice(3);
   el.classList.remove("has-cxc");
   el.innerHTML = items.map(it=>{
     const s = it.series;
@@ -814,6 +827,7 @@ function buildKPIs(){
 
 function buildConsultasSeries(scope){
   const s = monthlySeries(scope, "consultas");
+  if (!s && scope === "IECH") return null;
   if (currentPeriod === "mes"){
     const proy = s.real+s.agendado;
     return { labels:[...D.meses_hist, D.mes_actual], values:[...s.hist, proy], currentIndex:s.hist.length, proyIndex:s.hist.length, badge1:s.vsLM, badge2:s.vsU3M,
@@ -1142,8 +1156,57 @@ function noShowSeries(scope){
   if (!ns || ns.actual === null || ns.actual === undefined) return null;
   return { actual: ns.actual, prom: ns.prom, deltaPts: ns.deltaPts };
 }
+// Panel de Consultas para la pestaña IECH (Obispado): citas asistidas (ASIS.=1) por mes de la cita; mix por motivo y % de asistencia.
+function buildConsultasIech(el){
+  const sb = el.previousElementSibling;
+  if (sb && sb.classList.contains("section-sub")) sb.textContent = "Citas asistidas (con asistencia registrada, incluye las ya consultadas) de Obispado. El reporte no trae agenda futura: la proyección de diciembre usa el ritmo del mes.";
+  const I = window.IECH, C = I && I.consultas, m = window.getMesVigente();
+  const s = monthlySeries("IECH", "consultas");
+  const fine = (currentPeriod === "semana" || currentPeriod === "dia");
+  const [b1,b2] = fine ? PERIOD_BADGES[currentPeriod] : ["vs LM","vs U3M"];
+  const intFmt = v=>fmt(v,0);
+  if (!C || !s){ el.innerHTML = `<div class="panel"><div class="panel-title">Consultas IECH</div><div class="unavailable">Sin datos de consultas para este mes/año</div></div>`; return; }
+  const series = buildConsultasSeries("IECH");
+  const c = iechConsMonth(m), det = c.det, pr = iechConsMonth(m-1), pdet = pr && pr.det;
+  const parcial = (m === C.cur.mes);
+  const tabla = (()=>{
+    const rows = [["Primera vez","pv"],["Subsecuente","sub"],["Inseminación","ins"],["Otros motivos","otros"]];
+    const tot = det.asis;
+    const tr = rows.map(([lbl,k])=>`<tr><td>${lbl}</td><td class="num">${fmt(det[k],0)}</td><td class="num">${tot?fmt(det[k]/tot*100,0):"–"}%</td><td class="num">${pdet?fmt(pdet[k],0):"–"}</td></tr>`).join("");
+    const asist = det.tot ? det.asis/det.tot*100 : null, asistP = pdet && pdet.tot ? pdet.asis/pdet.tot*100 : null;
+    return `<table><thead><tr><th>Motivo de la cita</th><th class="num">${nombreMesLargo(m)}${parcial?" (al "+C.corte.slice(0,6)+")":""}</th><th class="num">% mix</th><th class="num">${m>1?nombreMesLargo(m-1):"Mes ant."}</th></tr></thead><tbody>${tr}
+      <tr style="font-weight:600"><td>Total asistidas</td><td class="num">${fmt(tot,0)}</td><td class="num">100%</td><td class="num">${pdet?fmt(pdet.asis,0):"–"}</td></tr>
+      <tr><td>Citas agendadas (total)</td><td class="num">${fmt(det.tot,0)}</td><td class="num"></td><td class="num">${pdet?fmt(pdet.tot,0):"–"}</td></tr>
+      <tr><td>% asistencia (asistidas / agendadas)</td><td class="num">${asist==null?"–":fmt(asist,0)+"%"}</td><td class="num"></td><td class="num">${asistP==null?"–":fmt(asistP,0)+"%"}</td></tr>
+      <tr><td>De las asistidas: con consulta cerrada</td><td class="num">${fmt(det.cons,0)}</td><td class="num">${tot?fmt(det.cons/tot*100,0):"–"}%</td><td class="num">${pdet?fmt(pdet.cons,0):"–"}</td></tr></tbody></table>`;
+  })();
+  const cap = fine ? "Vista día/semana: citas asistidas por fecha de la cita (sin proyección)."
+    : (parcial ? `Real al ${C.corte}: <b style="color:var(--text)">${s.real}</b> · Proyección a cierre: <b style="color:var(--text)">${s.real+s.agendado}</b> (rango ${C.cur.bajo}–${C.cur.alto})`
+               : `Cierre de ${nombreMesLargo(m)}: <b style="color:var(--text)">${s.real}</b> citas asistidas`);
+  el.innerHTML = `
+    <div class="panel">
+      <div class="panel-title">Consultas IECH (citas asistidas) — ${PERIOD_LABELS[currentPeriod]}</div>
+      <div class="panel-badges" id="consultas-badges"></div>
+      ${series ? `<div class="chart-box tall"><canvas id="chart-consultas-iech"></canvas></div>` : `<div class="unavailable">No disponible a nivel ${PERIOD_LABELS[currentPeriod].toLowerCase()}</div>`}
+      <div style="font-size:11.5px; color:var(--axis); margin-top:6px;">${cap}</div>
+    </div>
+    <div class="panel">
+      <div class="panel-title">Mix por motivo y asistencia — ${nombreMesLargo(m)} ${(typeof window.getAnioVigente==="function")?window.getAnioVigente():2026}</div>
+      ${tabla}
+      <div style="font-size:11px; color:var(--axis); margin-top:8px;">Asistidas = citas con asistencia registrada (ASIS.), por fecha de la cita; «Primera vez» = motivos «1A…» (internet, referida, grupo). ${parcial ? "Proyección dic: "+C.cur.metodo : ""} No es comparable con las consultas de CDMX, GDL y Metepec (ahí solo cuentan Primera Vez Terminada).</div>
+    </div>`;
+  if (series){
+    drawEvolutivoBar("chart-consultas-iech", series, intFmt);
+    const badgesEl = document.getElementById("consultas-badges");
+    if (fine) badgesEl.innerHTML = `${pctBadge(series.badge1,b1,fmtSignedFn(series.nomLM,intFmt))} ${pctBadge(series.badge2,b2,fmtSignedFn(series.nomU3M,intFmt))}`;
+    else badgesEl.innerHTML = `${pctBadge(series.badge1,b1 === "vs LM" && currentPeriod==="trimestre" ? "vs trim. anterior" : b1,fmtSignedFn(series.nomLM,intFmt))} ${pctBadge(series.badge2,b2 === "vs U3M" && currentPeriod==="trimestre" ? "vs prom. trim. cerrados" : b2,fmtSignedFn(series.nomU3M,intFmt))}`;
+  }
+}
+
 function buildConsultas(){
   const el = document.getElementById("consultas-section");
+  if (currentScope === "IECH"){ buildConsultasIech(el); return; }
+  { const sb = el.previousElementSibling; if (sb && sb.classList.contains("section-sub")) sb.textContent = "Consultas terminadas (real) + citas agendadas confirmadas para completar el mes"; }
   const s = monthlySeries(currentScope, "consultas");
   const fine = (currentPeriod === "semana" || currentPeriod === "dia");
   const [b1,b2] = fine ? PERIOD_BADGES[currentPeriod] : ["vs LM","vs U3M"];
@@ -1360,6 +1423,20 @@ function satDeptRows(k){
   return { sub:"Sin desglose por departamento para este mes (solo octubre, noviembre y diciembre traen departamentos)", rows:[] };
 }
 function iechHighlights(){
+  const out = iechHighlightsBase();
+  try {
+    const m = window.getMesVigente(), C = window.IECH.consultas, c = C && iechConsMonth(m), p = C && iechConsMonth(m-1);
+    if (c){
+      const vs = p ? `${c.proy>=p.proy?"+":""}${fmt((c.proy/p.proy-1)*100,0)}% vs ${nombreMesLargo(m-1)} (${fmt(p.proy,0)})` : "";
+      const d = c.det, mix = `primera vez ${fmt(d.pv,0)} (${fmt(d.pv/d.asis*100,0)}%), subsecuentes ${fmt(d.sub,0)}, inseminaciones ${fmt(d.ins,0)}`;
+      out.push(m === C.cur.mes
+        ? `Consultas IECH (citas asistidas): ${fmt(c.real,0)} al ${C.corte} y ${fmt(c.proy,0)} proyectadas a cierre (rango ${c.bajo}–${c.alto}${vs?", "+vs:""}). Mix al corte: ${mix}; asistencia ${fmt(d.asis/d.tot*100,0)}% de ${fmt(d.tot,0)} citas agendadas.`
+        : `Consultas IECH (citas asistidas) en ${nombreMesLargo(m)}: ${fmt(c.real,0)}${vs?" ("+vs+")":""}. Mix: ${mix}; asistencia ${fmt(d.asis/d.tot*100,0)}% de ${fmt(d.tot,0)} citas agendadas.`);
+    }
+  } catch (e) { console.warn("highlight consultas IECH", e); }
+  return out;
+}
+function iechHighlightsBase(){
   const I = window.IECH, m = window.getMesVigente(), o = satObjIng("IECH"), out = [], mes = nombreMesLargo(m), pn = nombreMesLargo(m-1);
   if (m === I.mes_proy){
     const c = I.mes_en_curso, lm = lmOf(o.hist), ap = I.atpac, ac = ap.cur, ah = ap.hist[String(m-1)];
@@ -2282,7 +2359,7 @@ function buildHeader(){
         (currentPeriod==="anio" ? ". En la vista Año el total es solo FI México (IECH, Clínica Valle y Medifert no tienen base 2025)" : (currentPeriod==="semana"||currentPeriod==="dia" ? ". En Semana y Día el total es solo FI México; IECH tiene su propia pestaña" : (currentPeriod==="trimestre" ? ". En Trimestre, Atenciones y Pacientes son solo FI México" : (satOn("IECH") ? ". IECH aporta Atenciones y Pacientes solo desde octubre-26: no hay base anterior, por eso no se muestra vs U3M y los meses previos son solo FI México" : "")))) +
         ". Consultas, HubSpot, Subrogación, Conversión y Médicos incluyen solo CDMX, GDL y Metepec.";
     } else if (currentScope === "IECH"){
-      pn = `IECH (Obispado, Monterrey): Ingresos (sin IVA), Atenciones (líneas con monto) y Pacientes únicos (expedientes), con corte al ${satObj("IECH").corte}. Atenciones y Pacientes solo desde octubre-26. Sin Consultas, HubSpot, Subrogación ni Médicos.` + (currentPeriod==="mes" ? " Evolutivo de Ingresos: el total incluye Genevity (barra ámbar, ene–oct del archivo «Genivity Ingresos Ene-Oct 26»); noviembre sale del reporte de facturación, que no separa Genevity." : "") + (currentPeriod==="anio" ? " Año: sin base 2025." : (currentPeriod==="semana" ? " Semana: solo semanas completas desde el 5-oct." : (currentPeriod==="dia" ? " Día: datos hasta el 16-nov." : "")));
+      pn = `IECH (Obispado, Monterrey): Ingresos (sin IVA), Atenciones (líneas con monto) y Pacientes únicos (expedientes), con corte al ${satObj("IECH").corte}. Atenciones y Pacientes solo desde octubre-26. Consultas = citas asistidas del reporte de agenda de Obispado (ene–${satObj("IECH").consultas ? satObj("IECH").consultas.corte : "corte"}), no comparables con las de CDMX/GDL/MTP. Sin HubSpot, Subrogación ni Médicos.` + (currentPeriod==="mes" ? " Evolutivo de Ingresos: el total incluye Genevity (barra ámbar, ene–oct del archivo «Genivity Ingresos Ene-Oct 26»); noviembre sale del reporte de facturación, que no separa Genevity." : "") + (currentPeriod==="anio" ? " Año: sin base 2025." : (currentPeriod==="semana" ? " Semana: solo semanas completas desde el 5-oct." : (currentPeriod==="dia" ? " Día: datos hasta el 16-nov." : "")));
     } else if (currentScope === "MEDI"){
       pn = `Medifert (Farmacia › Medifert): solo Ingresos (sin IVA, neto de ventas a IECH, Clínica Valle y Fertilidad 360), con corte al ${satObj("MEDI").corte}. Sin Atenciones, Pacientes, Consultas, HubSpot, Subrogación ni Médicos; serie diaria y semanal disponible.` + (currentPeriod==="anio" ? " Año: sin base 2025." : "");
     } else if (currentScope === "CMV"){
@@ -2297,7 +2374,7 @@ function buildHeader(){
     (currentPeriod==="semana"||currentPeriod==="dia")
       ? "Histórico real (gris) · periodo más reciente (azul) — a este nivel de detalle no se proyecta un cierre."
       : "Histórico real (gris) · periodo actual real (azul) · proyección a cierre (rojo)";
-  document.getElementById("page-footnote").innerHTML = (iechOn() ? `IECH (Obispado, Monterrey): ingresos sin IVA de la hoja BASE DE DATOS FACTURADO (columna MONTO; departamentos de la columna SERVICIOS; se excluyen documentos cancelados/sustituidos sin monto); atenciones = líneas con monto y pacientes = expedientes únicos (solo oct–nov 2026). Ene–sep del modelo FI_MTY_Evolutivo_2026 (incluye Genevity). Clínica Valle: reporte CONTPAQ de ventas por producto (Neto − descuento, sin IVA; ene–oct del modelo FI_MTY_Evolutivo_2026), clasificado por departamento por nombre de producto. IECH y Clínica Valle se suman a "Todas las sedes" solo en Ingresos, Atenciones y Pacientes (IECH), Mezcla de servicios y Highlights; Consultas, HubSpot, Subrogación, Conversión y Médicos incluyen solo CDMX, GDL y Metepec. No hay LY ni Meta para el total combinado; no se descarta facturación cruzada IECH–Clínica Valle. ` : "") + (satOn("MEDI") ? `Medifert (Farmacia › Medifert): venta sin IVA de la base Medifert_Base_Venta_2026 (Monterrey y CDMX; Odoo + CFDI histórico), neta de ventas a IECH, Clínica Valle y Fertilidad 360 (intercompañía), clasificada completa como Farmacia; ene–nov de esa misma base. Se suma a "Todas las sedes" en Ingresos, Mezcla de servicios (dentro de Farmacia) y Highlights. ` : "") +
+  document.getElementById("page-footnote").innerHTML = (iechOn() ? `IECH (Obispado, Monterrey): ingresos sin IVA de la hoja BASE DE DATOS FACTURADO (columna MONTO; departamentos de la columna SERVICIOS; se excluyen documentos cancelados/sustituidos sin monto); atenciones = líneas con monto y pacientes = expedientes únicos (solo oct–nov 2026). Ene–sep del modelo FI_MTY_Evolutivo_2026 (incluye Genevity). Clínica Valle: reporte CONTPAQ de ventas por producto (Neto − descuento, sin IVA; ene–oct del modelo FI_MTY_Evolutivo_2026), clasificado por departamento por nombre de producto. IECH y Clínica Valle se suman a "Todas las sedes" solo en Ingresos, Atenciones y Pacientes (IECH), Mezcla de servicios y Highlights; Consultas, HubSpot, Subrogación, Conversión y Médicos incluyen solo CDMX, GDL y Metepec (las consultas de IECH, citas asistidas del reporte de agenda, se ven en la pestaña IECH). No hay LY ni Meta para el total combinado; no se descarta facturación cruzada IECH–Clínica Valle. ` : "") + (satOn("MEDI") ? `Medifert (Farmacia › Medifert): venta sin IVA de la base Medifert_Base_Venta_2026 (Monterrey y CDMX; Odoo + CFDI histórico), neta de ventas a IECH, Clínica Valle y Fertilidad 360 (intercompañía), clasificada completa como Farmacia; ene–nov de esa misma base. Se suma a "Todas las sedes" en Ingresos, Mezcla de servicios (dentro de Farmacia) y Highlights. ` : "") +
     `*Ingresos, Atenciones y Pacientes Únicos: los tres se cuentan desde el mismo archivo de cargos (línea de cargo = atención, fecha = F. Cargo), igual que Consultas desde el sistema de agenda. La proyección de Atenciones a cierre de mes usa el ratio real/agenda ya validado por sede (CDMX 1.16×, GDL 1.19×, MTP 1.26×) aplicado sobre el real acumulado del mes; Semana/Día muestran solo lo real (sin proyección). ` +
     `vs LM/vs U3M (mes), vs trimestre/vs U3M (trimestre), vs semana/4 semanas y vs día/7 días son siempre "periodo actual ÷ periodo(s) de comparación − 1". ` +
     `HubSpot: pipeline "Interesa2", deals por fecha de creación, citas por fecha de cita agendada; filtrado por sede: CDMX = Ciudad de México + Benito Juárez; GDL = Guadalajara + Puerto Vallarta + Sahuayo (todo se atiende y factura en GDL); MTP = Metepec. "Todas las sedes" incluye además deals sin sucursal asignada o pendientes, por eso no es la suma de las tres sedes.`;
@@ -2455,7 +2532,7 @@ function renderAll(){
   buildEvolutivos();
   buildMediDetalle();
   const soloIng = isSatScope(currentScope);
-  if (!soloIng) buildConsultas();
+  if (!soloIng || currentScope === "IECH") buildConsultas();
   buildServicios();
   if (!soloIng){
     buildSubrogacion();
@@ -2475,11 +2552,11 @@ function applyScopeVisibility(){
   Array.from(wrap.children).forEach(ch=>{
     if (ch.classList.contains("section-title")){
       const fiOnly = /HubSpot|Consultas|Subrogaci|Por cobrar|médico/i.test(ch.textContent.replace(/ · Solo CDMX.*$/,""));
-      flag = hideIt && fiOnly;
+      flag = hideIt && fiOnly && !(currentScope === "IECH" && /^\s*Consultas/i.test(ch.textContent));
       let nt = ch.querySelector(".scope-note");
       if (fiOnly && iechOn() && !hideIt){
         if (!nt){ nt = document.createElement("span"); nt.className = "scope-note"; nt.style.cssText = "font-size:12px; font-weight:400; color:var(--axis); font-family:Calibri, sans-serif; margin-left:8px;"; ch.appendChild(nt); }
-        nt.textContent = " · Solo CDMX, GDL y Metepec (no incluye IECH, Clínica Valle ni Medifert)";
+        nt.textContent = /^\s*Consultas/i.test(ch.textContent) ? " · Solo CDMX, GDL y Metepec (IECH tiene su vista en la pestaña IECH; no incluye Clínica Valle ni Medifert)" : " · Solo CDMX, GDL y Metepec (no incluye IECH, Clínica Valle ni Medifert)";
       } else if (nt){ nt.remove(); }
     }
     if (ch.id === "page-footnote" || ch.classList.contains("footer")) flag = false;
