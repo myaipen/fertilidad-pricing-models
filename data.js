@@ -19,19 +19,11 @@
   ============================================================================
 */
 
-// ACTUALIZADO 7-dic-2026: CORTE 6-dic-2026 (diciembre, días 1 al 6). Ingresos, Atenciones, Pacientes, Servicios, Consultas (incl. clase Fertilidad/Ginecología en data_clase.js), No Show, ranking, HubSpot y Highlights al 6-dic.
-// ACTUALIZADO 30-nov-2026: CORTE 29-NOV-2026 (noviembre, 29 días de Real: 1 al 29 nov). Ingresos, Atenciones, Pacientes, Servicios y Highlights al 29-nov; Consultas, No Show, ranking, HubSpot y Subrogación (pacientes) también al 29-nov; Médicos al 29-nov (hojas vivas; base 23-nov + delta vRepro 24-29); la conversión a tratamiento (cohortes de primera consulta) sigue al 23-nov hasta su actualización.
-// ACTUALIZADO 24-nov-2026: CORTE 23-NOV-2026 (noviembre, 23 días de Real: 1 al 23 nov). Proyección de noviembre $17.36M (ajustada el 10-nov por mantenimientos y subrogación; antes $17.95M) con el bloqueo de agenda de Metepec (16 al 20-nov) ya terminado. Octubre ya cerrado e incluido en "hist".
 // Este archivo es el RESPALDO ESTÁTICO si el fetch en vivo (data-live.js) falla. Proyección central de ingresos = Base!F del Sheet
 // (ritmo por día hábil ponderado con peso por recencia); Atenciones/Pacientes por curva de ritmo por sede; Consultas por ritmo (sin agenda).
 // Highlights manuales. Ingresos, Atenciones, Pacientes, Servicios y Subrogación al 18-nov (cargos de vRepro; el Drive de Cargos llega al 31-oct).
 // Consultas (primera vez), No Show y ranking de consultas actualizados al 18-nov (vRepro, Primera Vez Terminada / No Asiste). HubSpot (leads, citas, cohortes, mecanismos) también al 18-nov. Conversión (data_conv.js) se refresca por separado.
-// ACTUALIZADO 14-dic-2026: CORTE 13-dic-2026 (diciembre, días 1 al 13). Ingresos, Atenciones, Pacientes, Servicios, Consultas (incl. clase Fertilidad/Ginecología en data_clase.js), No Show, ranking, HubSpot, Subrogación (pacientes) y Highlights al 13-dic. IECH (data_iech.js) y Medifert (data_medifert.js) con sus reportes del 13-dic. Clínica Valle (data_cmv.js) también al 13-dic: real $0.59M, proyección $1.28M (antes $1.42M al 6-dic).
-// ACTUALIZADO 15-dic-2026: CORTE 14-dic-2026 (diciembre, días 1 al 14). Ingresos, Atenciones, Pacientes, Servicios, Consultas (incl. clase Fertilidad/Ginecología en data_clase.js), No Show, ranking, HubSpot, Subrogación (pacientes) y Highlights al 14-dic. Medifert (data_medifert.js) con su reporte del 14-dic. IECH (data_iech.js) sigue al 13-dic y Clínica Valle (data_cmv.js) al 6-dic (sin reporte nuevo).
-// ACTUALIZADO 15-dic-2026: CORTE 14-dic-2026 (diciembre, días 1 al 14). Ingresos, Atenciones, Pacientes, Servicios, Consultas (incl. clase Fertilidad/Ginecología en data_clase.js), No Show, ranking, HubSpot, Subrogación (pacientes) y Highlights al 14-dic. Medifert (data_medifert.js) con su reporte del 14-dic. IECH (data_iech.js) sigue al 13-dic y Clínica Valle (data_cmv.js) al 6-dic (sin reporte nuevo).
-// ACTUALIZADO 15-dic-2026: CORTE 14-dic-2026 (diciembre, días 1 al 14). Ingresos, Atenciones, Pacientes, Servicios, Consultas (incl. clase Fertilidad/Ginecología en data_clase.js), No Show, ranking, HubSpot, Subrogación (pacientes) y Highlights al 14-dic. Medifert (data_medifert.js) con su reporte del 14-dic. IECH (data_iech.js) sigue al 13-dic y Clínica Valle (data_cmv.js) al 6-dic (sin reporte nuevo).
-// ACTUALIZADO 21-dic-2026: CORTE 20-dic-2026 (diciembre, días 1 al 20). Ingresos, Atenciones, Pacientes, Servicios, Consultas (incl. clase Fertilidad/Ginecología en data_clase.js), No Show, ranking, Subrogación (pacientes) y Highlights al 20-dic. Medifert (data_medifert.js), IECH (data_iech.js) y Clínica Valle (data_cmv.js) con sus reportes al 20-dic. HubSpot sigue al 14-dic (anomalía de fecha de cita agendada el 15-dic).
-// ACTUALIZADO 22-dic-2026: CORTE 21-dic-2026 (diciembre, días 1 al 21). Ingresos, Atenciones, Pacientes, Servicios, Consultas (incl. clase Fertilidad/Ginecología en data_clase.js), No Show, ranking, Subrogación (pacientes) y Highlights al 21-dic. Medifert (data_medifert.js) con su reporte al 21-dic; IECH (data_iech.js) y Clínica Valle (data_cmv.js) siguen con sus reportes al 20-dic. HubSpot sigue al 14-dic (anomalía de fecha de cita agendada el 15-dic).
+// ACTUALIZADO 22-dic-2026: CORTE 21-dic-2026 (diciembre, días 1 al 21). Ingresos, Atenciones, Pacientes, Servicios, Consultas (incl. clase Fertilidad/Ginecología en data_clase.js), No Show, ranking, HubSpot (leads 1,468 y citas 311, mecanismos, clínicas, cohortes y periodos; citas del 15 al 21-dic por entrada a la etapa Cita Médica Agendada, el 15-dic HubSpot re-estampó ~263 deals), Subrogación (pacientes) y Highlights al 21-dic. Medifert (data_medifert.js) con su reporte al 21-dic; IECH (data_iech.js) y Clínica Valle (data_cmv.js) siguen con sus reportes al 20-dic.
 window.DATA = {
   "corte": "21-dic-2026",
   "meses_hist": [
@@ -126,10 +118,10 @@ window.DATA = {
       ],
       "real": 182,
       "agendado": 58,
-      "proy": 249,
-      "vsLM": -28,
-      "vsU3M": -21,
-      "nota": "Diciembre al corte del 21-dic: 182 consultas de primera vez terminadas (CDMX 104, GDL 59, MTP 19; grupo Primera Vez completo en vRepro, incluye check-ups y consultas ginecológicas) y agenda pendiente de 58 citas (22 al 31-dic, Citado/Confirmada: CDMX 29, GDL 27, MTP 2). Proyección 249 (rango 243–255; piso 229 = real + agenda × show rate 80%): -28% vs noviembre (346). Se aplicó estacionalidad (0.714 vs sep–nov) y días hábiles ponderados (24 y 31-dic medio día); la agenda de la última semana aún no madura. Por clase: real 1–21 dic Fertilidad 119 / Ginecología 63; proyección Fertilidad 165 / Ginecología 84. No Show 19.5% (44 inasistencias sobre 226 citas de primera vez, del 1 al 21-dic; CDMX 22, GDL 12 y MTP 10). Benito Juárez (Dra. Mónica Olavarria): 8 en lo que va del mes. La agenda cuenta también las citas Confirmadas.",
+      "proy": 245,
+      "vsLM": -29,
+      "vsU3M": -22,
+      "nota": "Diciembre al corte del 21-dic: 182 consultas de primera vez terminadas (CDMX 104, GDL 59, MTP 19; grupo Primera Vez completo en vRepro, incluye check-ups y consultas ginecológicas) y agenda pendiente de 58 citas (22 al 31-dic, Citado/Confirmada: CDMX 29, GDL 27, MTP 2). Proyección 245 (rango 239–253; piso 220 = real + agenda × show rate por sede: CDMX 65%, GDL 72%, MTP 70%, con -10% adicional en 24, 28, 29, 30 y 31-dic): -28% vs noviembre (346). Se aplicó estacionalidad (0.714 vs sep–nov) y días hábiles ponderados (24 y 31-dic medio día); la agenda de la última semana aún no madura. Por clase: real 1–21 dic Fertilidad 119 / Ginecología 63; proyección Fertilidad 162 / Ginecología 83. No Show 19.5% (44 inasistencias sobre 226 citas de primera vez, del 1 al 21-dic; CDMX 22, GDL 12 y MTP 10). Benito Juárez (Dra. Mónica Olavarria): 8 en lo que va del mes. La agenda cuenta también las citas Confirmadas.",
       "top_cat": "Consulta primera vez"
     },
     "noshow": {
@@ -228,11 +220,11 @@ window.DATA = {
         ],
         "real": 104,
         "agendado": 29,
-        "proy": 138,
+        "proy": 137,
         "vsLM": -28,
-        "vsU3M": -14,
+        "vsU3M": -15,
         "top_cat": "Consulta primera vez",
-        "top_n": 72
+        "top_n": 71
       },
       "noshow": {
         "hist": [
@@ -329,11 +321,11 @@ window.DATA = {
         ],
         "real": 59,
         "agendado": 27,
-        "proy": 85,
-        "vsLM": -30,
-        "vsU3M": -28,
+        "proy": 83,
+        "vsLM": -31,
+        "vsU3M": -29,
         "top_cat": "Check up Ginecologico",
-        "top_n": 31
+        "top_n": 30
       },
       "noshow": {
         "hist": [
@@ -430,11 +422,11 @@ window.DATA = {
         ],
         "real": 19,
         "agendado": 2,
-        "proy": 26,
-        "vsLM": -24,
-        "vsU3M": -30,
+        "proy": 25,
+        "vsLM": -26,
+        "vsU3M": -32,
         "top_cat": "Consulta primera vez",
-        "top_n": 14
+        "top_n": 13
       },
       "noshow": {
         "hist": [
@@ -712,31 +704,31 @@ window.DATA = {
       "Días fuertes del mes: miércoles 2-dic ($1.57M, con $0.74M de renovaciones/almacenamiento de gametos en CDMX), viernes 4-dic ($1.31M), lunes 14-dic ($1.19M) y miércoles 16-dic ($1.04M, con $0.60M de subrogación). La semana del 14 al 19-dic cerró en $4.03M (7–13-dic: $3.81M; 30-nov al 6-dic: $4.15M en dic); el lunes 21-dic abrió la última semana con $0.46M. Quedan 24, 25 y 31-dic como días de remanente bajo.",
       "Por servicio (proyección): Congelación de Gametos $3.29M, Tratamientos FIV/ICSI $3.23M, Laboratorio $3.15M, Farmacia $2.67M, Subrogación $1.40M. Subrogación real a la fecha $1.27M (5 programas + 4 valoraciones).",
       "Atenciones 2,146 reales (2,629 proyectadas) y Pacientes únicos 733 (800 proyectados).",
-      "Consultas de primera vez 182 al 21-dic (proyección 249: Fertilidad 165 / Ginecología 84); HubSpot (Interesa2) sigue al corte del 14-dic (947 leads y 184 citas agendadas): la fecha de cita agendada se sobrescribió masivamente el 15-dic en HubSpot y sigue sin registrar citas del 16 al 21-dic. Ver cada sección."
+      "Consultas de primera vez 182 al 21-dic (proyección 245: Fertilidad 162 / Ginecología 83); HubSpot (Interesa2) al 21-dic: 1,468 leads y 311 citas agendadas en diciembre (21% de conversión al corte). Nota: el 15-dic HubSpot re-estampó en bloque ~263 deals (sobre todo LunaCal) en la fecha de cita agendada; del 15 al 21-dic las citas se cuentan por la entrada a la etapa Cita Médica Agendada y ese día se excluye la marca masiva (≈18 citas reales)."
     ],
     "CDMX": [
       "CDMX al corte del 21-dic: $10.38M reales sin IVA (83% de la proyección de $12.55M); factor 0.615 sobre el remanente (patrón dic-25 0.56 ajustado al alza por la tendencia YoY, ≈1.8× dic-25). Subrogación $1.27M real; PGT-A $1.94M en el mes.",
-      "1,600 atenciones y 535 pacientes únicos al 21-dic. Consultas de primera vez: 104 reales (proyección 138, -28% vs noviembre); No Show 17.5% (22 de 126 citas).",
-      "HubSpot (Interesa2) al 14-dic (Ciudad de México + Benito Juárez): 393 leads y 87 citas agendadas (22% de conversión al corte). Sin actualizar al 21-dic por la anomalía en la fecha de cita agendada (ver Highlights de Todas las sedes)."
+      "1,600 atenciones y 535 pacientes únicos al 21-dic. Consultas de primera vez: 104 reales (proyección 137, -28% vs noviembre); No Show 17.5% (22 de 126 citas).",
+      "HubSpot (Interesa2) al 21-dic (Ciudad de México + Benito Juárez): 656 leads y 156 citas agendadas en diciembre (24% de conversión al corte)."
     ],
     "GDL": [
       "Guadalajara al 21-dic: $1.47M reales sin IVA; proyección $1.72M (factor 0.42; dic-25 cayó 54% vs nov-25 en GDL).",
-      "385 atenciones y 156 pacientes únicos al 21-dic. Consultas de primera vez: 59 reales (proyección 85, -28% vs noviembre); No Show 16.9% (12 de 71 citas). Ginecología pesa más aquí.",
-      "HubSpot (Interesa2) al 14-dic (Guadalajara + Puerto Vallarta + Sahuayo): 304 leads y 55 citas agendadas (18% de conversión al corte). Sin actualizar al 21-dic."
+      "385 atenciones y 156 pacientes únicos al 21-dic. Consultas de primera vez: 59 reales (proyección 83, -29% vs noviembre); No Show 16.9% (12 de 71 citas). Ginecología pesa más aquí.",
+      "HubSpot (Interesa2) al 21-dic (Guadalajara + Puerto Vallarta + Sahuayo): 486 leads y 106 citas agendadas en diciembre (22% de conversión al corte)."
     ],
     "MTP": [
       "Metepec al 21-dic: $0.60M reales sin IVA; proyección $0.70M (+119% vs noviembre $0.32M por los paquetes FIV con 3 transferencias).",
-      "161 atenciones y 42 pacientes únicos al 21-dic. Consultas de primera vez: 19 reales (proyección 26, -23% vs noviembre); No Show 34.5% (10 de 29 citas).",
-      "HubSpot (Interesa2) al 14-dic (Metepec): 98 leads y 15 citas agendadas (15% de conversión al corte). Sin actualizar al 21-dic."
+      "161 atenciones y 42 pacientes únicos al 21-dic. Consultas de primera vez: 19 reales (proyección 25, -26% vs noviembre); No Show 34.5% (10 de 29 citas).",
+      "HubSpot (Interesa2) al 21-dic (Metepec): 135 leads y 18 citas agendadas en diciembre (13% de conversión al corte)."
     ]
   },
   "consultas_ranking": {
     "CDMX": [
       {
         "nombre": "Consulta primera vez",
-        "valor": 72,
-        "vsLM": -44,
-        "nomLM": -56
+        "valor": 71,
+        "vsLM": -45,
+        "nomLM": -57
       },
       {
         "nombre": "Fertility Check up Mujeres",
@@ -798,15 +790,15 @@ window.DATA = {
     "GDL": [
       {
         "nombre": "Check up Ginecologico",
-        "valor": 31,
-        "vsLM": 0,
-        "nomLM": 0
+        "valor": 30,
+        "vsLM": -3,
+        "nomLM": -1
       },
       {
         "nombre": "Consulta primera vez",
-        "valor": 17,
-        "vsLM": -37,
-        "nomLM": -10
+        "valor": 16,
+        "vsLM": -41,
+        "nomLM": -11
       },
       {
         "nombre": "Fertility Check up Mujeres",
@@ -855,9 +847,9 @@ window.DATA = {
     "MTP": [
       {
         "nombre": "Consulta primera vez",
-        "valor": 14,
-        "vsLM": -44,
-        "nomLM": -11
+        "valor": 13,
+        "vsLM": -48,
+        "nomLM": -12
       },
       {
         "nombre": "Check up Ginecologico",
@@ -876,15 +868,15 @@ window.DATA = {
     "total": [
       {
         "nombre": "Consulta primera vez",
-        "valor": 103,
-        "vsLM": -43,
-        "nomLM": -77
+        "valor": 100,
+        "vsLM": -44,
+        "nomLM": -80
       },
       {
         "nombre": "Check up Ginecologico",
-        "valor": 49,
-        "vsLM": 29,
-        "nomLM": 11
+        "valor": 48,
+        "vsLM": 26,
+        "nomLM": 10
       },
       {
         "nombre": "Fertility Check up Mujeres",
@@ -958,7 +950,7 @@ window.DATA = {
         2052,
         1740
       ],
-      "actual": 947
+      "actual": 1468
     },
     "citas": {
       "hist": [
@@ -974,7 +966,7 @@ window.DATA = {
         528,
         429
       ],
-      "actual": 184
+      "actual": 311
     },
     "conversion_pct": {
       "hist": [
@@ -990,7 +982,7 @@ window.DATA = {
         26,
         25
       ],
-      "actual": 19
+      "actual": 21
     },
     "conversion_por_sede": {
       "CDMX": {
@@ -1006,7 +998,7 @@ window.DATA = {
           23,
           30,
           32,
-          22
+          24
         ],
         "total2026": 28,
         "leads": [
@@ -1021,7 +1013,7 @@ window.DATA = {
           1000,
           909,
           730,
-          393
+          656
         ],
         "citas": [
           125,
@@ -1035,7 +1027,7 @@ window.DATA = {
           227,
           270,
           235,
-          87
+          156
         ]
       },
       "GDL": {
@@ -1051,7 +1043,7 @@ window.DATA = {
           19,
           23,
           21,
-          18
+          22
         ],
         "total2026": 21,
         "leads": [
@@ -1066,7 +1058,7 @@ window.DATA = {
           708,
           717,
           653,
-          304
+          486
         ],
         "citas": [
           47,
@@ -1080,7 +1072,7 @@ window.DATA = {
           135,
           165,
           134,
-          55
+          106
         ]
       },
       "MTP": {
@@ -1096,9 +1088,9 @@ window.DATA = {
           36,
           34,
           20,
-          15
+          13
         ],
-        "total2026": 30,
+        "total2026": 29,
         "leads": [
           44,
           104,
@@ -1111,7 +1103,7 @@ window.DATA = {
           172,
           200,
           113,
-          98
+          135
         ],
         "citas": [
           11,
@@ -1125,7 +1117,7 @@ window.DATA = {
           62,
           67,
           23,
-          15
+          18
         ]
       }
     },
@@ -1220,11 +1212,11 @@ window.DATA = {
       },
       {
         "mes": "Dic-26",
-        "leads": 947,
-        "m0": 17,
+        "leads": 1468,
+        "m0": 18,
         "m1": 0,
         "m2": 0,
-        "sin": 83
+        "sin": 82
       }
     ]
   },

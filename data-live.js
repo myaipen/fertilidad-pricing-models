@@ -228,11 +228,11 @@ window.MES_HIGHLIGHTS_CURADOS = MESES_12.indexOf(window.DATA.mes_actual) + 1;
 // Atenciones = max(Real, promedio(Real/share al día 2, Real + peso restante x ritmo U3M)); Pacientes = Atenciones x ratio ago-oct.
 // Consultas: sin agenda leída para nov 3-30; proyección por RITMO (Real + peso restante x ritmo U3M por día hábil equivalente) = 299.
 // Oct queda cerrado (Real) en la columna de octubre del ranking; AJUSTE_ATEN_OCT_2026 solo aplica a octubre.
-// 22-dic-2026: CORTE 21-DIC-2026 (diciembre, 21 días de Real: 1 al 21 dic). Ingresos (Sheet Base: Real $12.45M, proyección $14.98M = central con factor estacional; CDMX 0.615, GDL 0.42, MTP 0.51), Atenciones (ATEN_PROY_DIC26_CORTE21), Pacientes, Servicios, Consultas (real 182, agenda 58, proyección 249; CONSULTAS_PROY, ranking y clase en data_clase.js), No Show (19.5%),
+// 22-dic-2026: CORTE 21-DIC-2026 (diciembre, 21 días de Real: 1 al 21 dic). Ingresos (Sheet Base: Real $12.45M, proyección $14.98M = central con factor estacional; CDMX 0.615, GDL 0.42, MTP 0.51), Atenciones (ATEN_PROY_DIC26_CORTE21), Pacientes, Servicios, Consultas (real 182, agenda 58, proyección 245; CONSULTAS_PROY, ranking y clase en data_clase.js), No Show (19.5%),
 // Subrogación (pacientes) y Médicos (PorMedico/ConceptosPorMedico/ConceptosMensual reconstruidos de cargos vRepro 1-21 dic; profesional de la línea, Enfermería/sin profesional = médico principal de la historia, fuera de roster = Sin médico asignado) al 21-dic.
-// Medifert (data_medifert.js) al 21-dic; IECH (data_iech.js) y Clínica Valle (data_cmv.js) siguen con sus reportes al 20-dic (sin archivo nuevo). HubSpot (leads 947, citas 184, mecanismos, cohortes: CORTE_HUBSPOT_DIA) y la conversión a tratamiento (data_conv.js) siguen a su corte anterior (14-dic / 7-dic).
+// Medifert (data_medifert.js) al 21-dic; IECH (data_iech.js) y Clínica Valle (data_cmv.js) siguen con sus reportes al 20-dic (sin archivo nuevo). HubSpot (leads 1,468, citas 311, mecanismos, clínicas, cohortes: CORTE_HUBSPOT_DIA = 21; citas del 15 al 21-dic por entrada a la etapa Cita Médica Agendada) al 21-dic. La conversión a tratamiento (data_conv.js) sigue a su corte anterior (7-dic).
 let CORTE_REAL_DIA = 21;
-const CORTE_HUBSPOT_DIA = 14; // HubSpot/mecanismos al corte 14-dic (Interesa2, fecha local del portal)
+const CORTE_HUBSPOT_DIA = 21; // HubSpot/mecanismos al corte 21-dic (Interesa2, fecha local del portal)
 const CORTE_MES = 12; // mes (1-12) al que corresponde CORTE_REAL_DIA
 window.getCorteRealDia = () => CORTE_REAL_DIA;
 window.mesVigenteEstaCerrado = () => mesVigenteCerrado(MES_VIGENTE);
@@ -1347,16 +1347,16 @@ function buildMonthlyRealMetric(rows, anio = ANIO_VIGENTE, esAtenciones = false,
 */
 const CONSULTAS_PROY = {
   // 22-dic-2026 (corte 21-dic): DICIEMBRE EN CURSO, proyección ACTIVA. Real (Terminadas Primera Vez, 1-21 dic) CDMX 104, GDL 59, MTP 19 = 182; agenda pendiente (22-31 dic, Citado/Confirmada/En Consulta) 29/27/2 = 58.
-  // Piso = real + agenda x show rate 80%: CDMX 127, GDL 81, MTP 21 = 229. Base (proyección) = real + suma por día de max(agenda del día x show rate, ritmo diario x peso del día x s), con ritmo = real / días hábiles ponderados
+  // Piso = real + agenda x show rate por sede (CDMX 65%, GDL 72%, MTP 70%; -10% adicional en 24, 28-31 dic por fiestas): CDMX 122, GDL 78, MTP 20 = 220. Base (proyección) = real + suma por día de max(agenda del día x show rate, ritmo diario x peso del día x s), con ritmo = real / días hábiles ponderados
   // transcurridos, s = 1 hasta el 19-dic y 0.8 desde el 21-dic (la agenda aún no madura) y días hábiles ponderados (L-V 1, sáb .55, 24 y 31-dic .5, feriados 0). Rango = (min, max) por sensibilidad del show rate (75-85%) y de s (.714-.90).
   // Noviembre cerrado: CDMX 191, GDL 121, MTP 34 = 346.
-  anio: 2026, mes: 12, corte: 21, showRate: 80, modelo: "bru", m6: 206,
+  anio: 2026, mes: 12, corte: 21, showRate: "por sede (CDMX 65%, GDL 72%, MTP 70%; -10% adicional en 24, 28, 29, 30 y 31-dic)", showRateCorto: "por sede", modelo: "bru", m6: 206,
   sedes: {
-    CDMX: { piso: 127, base: 138, min: 135, max: 142 },
-    GDL:  { piso: 81, base: 85,  min: 83,  max: 87 },
-    MTP:  { piso: 21, base: 26,  min: 25,  max: 26 },
+    CDMX: { piso: 122, base: 137, min: 133, max: 141 },
+    GDL:  { piso: 78, base: 83,  min: 81,  max: 86 },
+    MTP:  { piso: 20, base: 25,  min: 25,  max: 26 },
   },
-  total: { piso: 229, base: 249, min: 243, max: 255 },
+  total: { piso: 220, base: 245, min: 239, max: 253 },
 };
 // 24-nov-2026 (pedido de Marite): consultas terminadas (Primera Vez, Terminada) de la Dra. Mónica Olavarria desde el 19-oct-2026 se muestran como Benito Juárez
 // (solo atiende ahí). vRepro las registra en la delegación CDMX, por lo que CDMX total no cambia: se parte el "Real" en Ciudad de México + Benito Juárez.
@@ -1601,7 +1601,7 @@ const CONSULTAS_NOV_PROYECTADO = {
  "FERTILIDAD INTEGRAL Guadalajara|Asesoria catalogos": 1,
 };
 // Diciembre 2026 del ranking de consultas (EN CURSO, corte 21-dic-2026): Terminadas del grupo Primera Vez del 1 al 21-dic (CDMX 104, GDL 59, MTP 19 = 182), por agrupación (misma agrupación del ranking).
-// Proyección (CONSULTAS_DIC_PROYECTADO, solo si consultasProyActiva()): real + remanente (base - real) repartido con la mezcla por agrupación de oct-nov; suma = 138 + 85 + 26 = 249.
+// Proyección (CONSULTAS_DIC_PROYECTADO, solo si consultasProyActiva()): real + remanente (base - real) repartido con la mezcla por agrupación de oct-nov; suma = 137 + 83 + 25 = 245.
 const CONSULTAS_VREPRO_DIC_2026 = {
  "FERTILIDAD INTEGRAL Ciudad de México|Consulta primera vez": 53,
  "FERTILIDAD INTEGRAL Guadalajara|Check up Ginecologico": 24,
@@ -1626,12 +1626,12 @@ const CONSULTAS_VREPRO_DIC_2026 = {
  "FERTILIDAD INTEGRAL Guadalajara|Consulta Obstetricia": 1,
 };
 const CONSULTAS_DIC_PROYECTADO = {
- "FERTILIDAD INTEGRAL Ciudad de México|Consulta primera vez": 72,
- "FERTILIDAD INTEGRAL Guadalajara|Check up Ginecologico": 31,
+ "FERTILIDAD INTEGRAL Ciudad de México|Consulta primera vez": 71,
+ "FERTILIDAD INTEGRAL Guadalajara|Check up Ginecologico": 30,
  "FERTILIDAD INTEGRAL Ciudad de México|Fertility Check up Mujeres": 26,
- "FERTILIDAD INTEGRAL Guadalajara|Consulta primera vez": 17,
+ "FERTILIDAD INTEGRAL Guadalajara|Consulta primera vez": 16,
  "FERTILIDAD INTEGRAL Guadalajara|Fertility Check up Mujeres": 14,
- "FERTILIDAD INTEGRAL Metepec|Consulta primera vez": 14,
+ "FERTILIDAD INTEGRAL Metepec|Consulta primera vez": 13,
  "FERTILIDAD INTEGRAL Guadalajara|Check up Integral": 10,
  "FERTILIDAD INTEGRAL Metepec|Check up Ginecologico": 10,
  "FERTILIDAD INTEGRAL Ciudad de México|Consulta de Primera Vez IP's": 9,
@@ -2613,7 +2613,7 @@ function mecDatos() {
         for (let m = 0; m < ult; m++) sinSede -= (a[m] || 0);
       }
     }
-    return { leads, citas, ult, fuente: E.fuente + ", corte " + E.corte.slice(8) + "-nov", clave, sinSede };
+    return { leads, citas, ult, fuente: E.fuente + ", corte " + E.corte.slice(8) + "-" + ["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"][(+E.corte.slice(5, 7) || 12) - 1], clave, sinSede };
   }
   const crudo = _rawCache["HubspotSedeMensual"];
   let filas = [];
@@ -2788,7 +2788,7 @@ function ajustarConsultasProyUI() {
     // Solo se parte si el segmento coincide con el modelo (real + agenda × show rate + nuevas = base); si no, se deja como estaba.
     if (agenTot > 0 && agenda >= 0 && nuevas >= 0 && Math.abs(agenda + nuevas - agenTot) < 0.5) {
       const mk = v => ds1.data.map((_, i) => i === k ? v : 0);
-      ds1.label = "Agendadas (× show rate " + CONSULTAS_PROY.showRate + "%)";
+      ds1.label = "Agendadas (× show rate " + CONSULTAS_PROY.showRateCorto + ")";
       ds1.data = mk(agenda);
       ds1.backgroundColor = COLORS.pink;
       ch.data.datasets.push({
@@ -2849,7 +2849,7 @@ function ajustarConsultasProyUI() {
     ? "<b>Proyección " + MESES_12[CONSULTAS_PROY.mes - 1] + " (" + (sc === "total" ? "total" : sc) + "): " + e.base + " consultas</b> · rango " + e.min + "–" + e.max +
       " · real al " + CONSULTAS_PROY.corte + "-" + MESES_12[CONSULTAS_PROY.mes - 1].toLowerCase() + ": " + e.piso + ". Primera proyección por ritmo (real + días hábiles equivalentes restantes × ritmo ago-oct); aún sin agenda leída. No incluye consultas fuera del grupo Primera Vez."
     : "<b>Proyección " + MESES_12[CONSULTAS_PROY.mes - 1] + " (" + (sc === "total" ? "total" : sc) + "): " + e.base + " consultas</b> · rango " + e.min + "–" + e.max +
-      " · piso " + e.piso + " (real + agenda pendiente × show rate " + CONSULTAS_PROY.showRate + "%). Corte " + CONSULTAS_PROY.corte + "-" + MESES_12[CONSULTAS_PROY.mes - 1].toLowerCase() + ". Modelo: real + agenda pendiente × show rate, más citas nuevas esperadas (la agenda de diciembre aún no madura) con factor estacional de diciembre (0.714 vs sep–nov) y días hábiles ponderados (24 y 31-dic medio día); rango = sensibilidad del factor estacional y del show rate (±). Proyección preliminar: se afina cada corte. No incluye consultas fuera del grupo Primera Vez.";
+      " · piso " + e.piso + " (real + agenda pendiente × show rate " + CONSULTAS_PROY.showRate + "). Corte " + CONSULTAS_PROY.corte + "-" + MESES_12[CONSULTAS_PROY.mes - 1].toLowerCase() + ". Modelo: real + agenda pendiente × show rate, más citas nuevas esperadas (la agenda de diciembre aún no madura) con factor estacional de diciembre (0.714 vs sep–nov) y días hábiles ponderados (24 y 31-dic medio día); rango = sensibilidad del factor estacional y del show rate (±). Proyección preliminar: se afina cada corte. No incluye consultas fuera del grupo Primera Vez.";
 }
 
 // Mes cerrado (nov-2026): parte el Real de CDMX en Ciudad de México + Benito Juárez (Dra. Mónica) en la gráfica de consultas, igual que en el mes en curso.
@@ -3191,7 +3191,7 @@ function cvRender() {
   const ev = S.ev;
   const kpis = `<div class="kpi-row" style="margin-top:10px;">
     ${kpi("Pacientes nuevos con consulta", cvF(N), "1ª consulta o check-up de fertilidad · " + etqV)}
-    ${kpi("Ya iniciaron tratamiento", cvF(td) + ' <span style="font-size:13px;font-weight:400;color:var(--axis);">' + cvP(N ? td / N * 100 : null) + "</span>", madura ? "acumulado al corte " + D.corte : "cohorte aún en maduración (consultas recientes)")}
+    ${kpi("Ya iniciaron tratamiento", cvF(td) + ' <span style="font-size:13px;font-weight:400;color:var(--axis);">' + cvP(N ? td / N * 100 : null) + "</span>", madura ? "acumulado al corte de conversión " + (function(){ const c = (window.CONV_DATA || {}).corte; return c ? (+c.slice(8)) + "-" + ["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"][+c.slice(5, 7) - 1] + "-" + c.slice(0, 4) : D.corte; })() : "cohorte aún en maduración (consultas recientes)")}
     ${kpi("Conversión a 90 días", cvP(n90 ? x90 / n90 * 100 : null), n90 ? "n = " + cvF(n90) + " con ≥90 d de seguimiento" : "aún sin 90 días de seguimiento")}
     ${kpi("Días a iniciar tratamiento", med == null ? "—" : cvF(med) + ' <span style="font-size:13px;font-weight:400;color:var(--axis);">mediana</span>', media == null ? "sin conversiones todavía" : "promedio " + cvF(media) + " d · " + cvF(dias.length) + " pacientes")}
   </div>
