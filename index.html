@@ -532,11 +532,29 @@ function mergeAtPacIech(fi, key){
   const lmOk = m > 1 && per(m-1), u3ok = m > 3 && per(m-1) && per(m-2) && per(m-3);
   return Object.assign({}, fi, { hist, actual, proy, vsLM: lmOk ? pctOrNull(proy, lmOf(hist)) : null, vsU3M: u3ok ? pctOrNull(proy, u3Of(hist)) : null, vsLY:null, nomLY:null, _iech:true });
 }
-// Consultas IECH (Obispado): citas con asistencia registrada (ASIS.=1), por mes de la cita. Fuente: window.IECH.consultas (agregado, sin datos de pacientes).
-function iechConsMonth(m){
-  const I = window.IECH, C = I && I.consultas; if (!C) return null;
-  if (m === C.cur.mes) return { real:C.cur.real, proy:C.cur.proy, bajo:C.cur.bajo, alto:C.cur.alto, det:C.mensual[String(m)] };
-  const x = C.mensual[String(m)]; return x ? { real:x.asis, proy:x.asis, det:x } : null;
+// Consultas IECH (Obispado): agendadas / asistidas (ASIS.=1) / con consulta cerrada (CONS.=1), por mes de la cita y tipo de cita. Fuente: window.IECH.consultas (agregado, sin datos de pacientes).
+const IECH_TIPOS = [["all","Todas"],["pv","Primera vez"],["sub","Subsecuente"],["otros","Otros"]];
+const IECH_MEDIDAS = [["asis","Asistidas"],["cons","Con consulta cerrada"],["agend","Agendadas"]];
+window.iechTipo = window.iechTipo || "all"; window.iechMedida = window.iechMedida || "asis";
+function iechTipoLbl(t){ return (IECH_TIPOS.find(x=>x[0]===t)||[])[1] || t; }
+function iechMedidaLbl(m){ return (IECH_MEDIDAS.find(x=>x[0]===m)||[])[1] || m; }
+function iechConsVal(m, medida, tipo){
+  const C = window.IECH && window.IECH.consultas, gm = C && C.g[String(m)]; if (!gm) return null;
+  const mi = {agend:0, asis:1, cons:2}[medida];
+  const gs = tipo === "all" ? ["pv","sub","ins","oth"] : (tipo === "otros" ? ["ins","oth"] : [tipo]);
+  return gs.reduce((t,k)=> t + gm[k][mi], 0);
+}
+function iechConsMonth(m, medida, tipo){
+  medida = medida || window.iechMedida; tipo = tipo || window.iechTipo;
+  const C = window.IECH && window.IECH.consultas; if (!C) return null;
+  const v = iechConsVal(m, medida, tipo); if (v == null) return null;
+  if (m === C.mes){ const c = C.cur[medida][tipo]; return { real:c.real, proy:c.proy, bajo:c.bajo, alto:c.alto }; }
+  return { real:v, proy:v };
+}
+function iechConsSync(){ // apunta las series día/semana del IECH al filtro vigente
+  const C = window.IECH && window.IECH.consultas, Pd = window.PERIODS; if (!C || !Pd) return;
+  if (Pd.daily && Pd.daily.IECH) Pd.daily.IECH.consultas_real = C.d2[window.iechMedida][window.iechTipo];
+  if (Pd.weekly && Pd.weekly.IECH) Pd.weekly.IECH.consultas_real = C.w2[window.iechMedida][window.iechTipo];
 }
 function iechConsObj(){ // forma de monthlySeries("consultas"): {hist, real, agendado, vsLM, vsU3M}
   const m = window.getMesVigente(), c = iechConsMonth(m); if (!c) return null;
@@ -795,7 +813,7 @@ function buildKPIs(){
     { label:"Ingresos (MDP)", series: buildSeries("monthly", currentScope, {key:"ingresos", fineKey:"ingresos"}), dec:1, prefix:"$", suffix:"M" },
     { label:"Atenciones", series: buildSeries("monthly", currentScope, {key:"atenciones", fineKey:"atenciones"}), dec:0, prefix:"", suffix:"" },
     { label:"Pacientes Únicos", series: buildSeries("monthly", currentScope, {key:"pacientes", fineKey:"pacientes"}), dec:0, prefix:"", suffix:"" },
-    { label: currentScope === "IECH" ? "Consultas asistidas" : ((iechOn() && !isSatScope(currentScope)) ? "Consultas (solo CDMX, GDL, MTP)" : "Consultas"), series: (isSatScope(currentScope) && currentScope !== "IECH") ? null : buildConsultasSeries(currentScope), dec:0, prefix:"", suffix:"" },
+    { label: currentScope === "IECH" ? ("Consultas IECH · " + iechMedidaLbl(window.iechMedida).toLowerCase() + (window.iechTipo !== "all" ? " · " + iechTipoLbl(window.iechTipo).toLowerCase() : "")) : ((iechOn() && !isSatScope(currentScope)) ? "Consultas (solo CDMX, GDL, MTP)" : "Consultas"), series: (isSatScope(currentScope) && currentScope !== "IECH") ? null : buildConsultasSeries(currentScope), dec:0, prefix:"", suffix:"" },
   ];
   const el = document.getElementById("kpi-row");
   if (soloIngScope(currentScope)) items.splice(1);
@@ -828,6 +846,7 @@ function buildKPIs(){
 function buildConsultasSeries(scope){
   const s = monthlySeries(scope, "consultas");
   if (!s && scope === "IECH") return null;
+  if (scope === "IECH") iechConsSync();
   if (currentPeriod === "mes"){
     const proy = s.real+s.agendado;
     return { labels:[...D.meses_hist, D.mes_actual], values:[...s.hist, proy], currentIndex:s.hist.length, proyIndex:s.hist.length, badge1:s.vsLM, badge2:s.vsU3M,
@@ -1156,10 +1175,21 @@ function noShowSeries(scope){
   if (!ns || ns.actual === null || ns.actual === undefined) return null;
   return { actual: ns.actual, prom: ns.prom, deltaPts: ns.deltaPts };
 }
-// Panel de Consultas para la pestaña IECH (Obispado): citas asistidas (ASIS.=1) por mes de la cita; mix por motivo y % de asistencia.
+// Panel de Consultas para la pestaña IECH (Obispado): filtros por tipo de cita y medida; tabla de tipos x agendadas/asistidas/cerradas.
+window.setIechConsFiltro = function(kind, v){
+  if (kind === "t") window.iechTipo = v; else window.iechMedida = v;
+  buildKPIs(); buildConsultas();
+  try { if (typeof ajustarConsultasProyUI === "function") ajustarConsultasProyUI(); } catch (e) { console.warn(e); }
+};
+function iechConsFiltrosHtml(){
+  const btn = (kind, cur, v, lbl) => `<button class="tab-btn" style="padding:5px 12px; font-size:12px;${cur===v ? "background:var(--red);color:#fff;border-color:var(--red);" : ""}" onclick="setIechConsFiltro('${kind}','${v}')">${lbl}</button>`;
+  return `<div class="filter-group" id="iech-cons-filtros" style="margin:2px 0 10px; display:flex; flex-wrap:wrap; gap:6px 14px; align-items:center;">
+    <span style="display:inline-flex; gap:4px; align-items:center;"><span class="filter-label">Tipo de cita</span>${IECH_TIPOS.map(([v,l])=>btn("t", window.iechTipo, v, l)).join("")}</span>
+    <span style="display:inline-flex; gap:4px; align-items:center;"><span class="filter-label">Medida</span>${IECH_MEDIDAS.map(([v,l])=>btn("m", window.iechMedida, v, l)).join("")}</span></div>`;
+}
 function buildConsultasIech(el){
   const sb = el.previousElementSibling;
-  if (sb && sb.classList.contains("section-sub")) sb.textContent = "Citas asistidas (con asistencia registrada, incluye las ya consultadas) de Obispado. El reporte no trae agenda futura: la proyección de diciembre usa el ritmo del mes.";
+  if (sb && sb.classList.contains("section-sub")) sb.textContent = "Citas de Obispado por tipo (primera vez, subsecuente, otros) y medida (asistidas, con consulta cerrada, agendadas). El reporte no trae agenda futura: la proyección de diciembre usa el ritmo del mes.";
   const I = window.IECH, C = I && I.consultas, m = window.getMesVigente();
   const s = monthlySeries("IECH", "consultas");
   const fine = (currentPeriod === "semana" || currentPeriod === "dia");
@@ -1167,33 +1197,33 @@ function buildConsultasIech(el){
   const intFmt = v=>fmt(v,0);
   if (!C || !s){ el.innerHTML = `<div class="panel"><div class="panel-title">Consultas IECH</div><div class="unavailable">Sin datos de consultas para este mes/año</div></div>`; return; }
   const series = buildConsultasSeries("IECH");
-  const c = iechConsMonth(m), det = c.det, pr = iechConsMonth(m-1), pdet = pr && pr.det;
-  const parcial = (m === C.cur.mes);
+  const c = iechConsMonth(m), gm = C.g[String(m)];
+  const parcial = (m === C.mes);
+  const lbl = `${iechMedidaLbl(window.iechMedida)}${window.iechTipo !== "all" ? " · " + iechTipoLbl(window.iechTipo) : ""}`;
   const tabla = (()=>{
-    const rows = [["Primera vez","pv"],["Subsecuente","sub"],["Inseminación","ins"],["Otros motivos","otros"]];
-    const tot = det.asis;
-    const tr = rows.map(([lbl,k])=>`<tr><td>${lbl}</td><td class="num">${fmt(det[k],0)}</td><td class="num">${tot?fmt(det[k]/tot*100,0):"–"}%</td><td class="num">${pdet?fmt(pdet[k],0):"–"}</td></tr>`).join("");
-    const asist = det.tot ? det.asis/det.tot*100 : null, asistP = pdet && pdet.tot ? pdet.asis/pdet.tot*100 : null;
-    return `<table><thead><tr><th>Motivo de la cita</th><th class="num">${nombreMesLargo(m)}${parcial?" (al "+C.corte.slice(0,6)+")":""}</th><th class="num">% mix</th><th class="num">${m>1?nombreMesLargo(m-1):"Mes ant."}</th></tr></thead><tbody>${tr}
-      <tr style="font-weight:600"><td>Total asistidas</td><td class="num">${fmt(tot,0)}</td><td class="num">100%</td><td class="num">${pdet?fmt(pdet.asis,0):"–"}</td></tr>
-      <tr><td>Citas agendadas (total)</td><td class="num">${fmt(det.tot,0)}</td><td class="num"></td><td class="num">${pdet?fmt(pdet.tot,0):"–"}</td></tr>
-      <tr><td>% asistencia (asistidas / agendadas)</td><td class="num">${asist==null?"–":fmt(asist,0)+"%"}</td><td class="num"></td><td class="num">${asistP==null?"–":fmt(asistP,0)+"%"}</td></tr>
-      <tr><td>De las asistidas: con consulta cerrada</td><td class="num">${fmt(det.cons,0)}</td><td class="num">${tot?fmt(det.cons/tot*100,0):"–"}%</td><td class="num">${pdet?fmt(pdet.cons,0):"–"}</td></tr></tbody></table>`;
+    const rows = [["Primera vez","pv"],["Subsecuente","sub"],["Inseminación","ins"],["Otros motivos y sin motivo","oth"]];
+    const sum = i => rows.reduce((t,[,k])=> t + gm[k][i], 0);
+    const pc = (a,b) => b ? fmt(a/b*100,0)+"%" : "–";
+    const tr = rows.map(([l,k])=>{ const [ag,as,co] = gm[k]; return `<tr><td>${l}</td><td class="num">${fmt(ag,0)}</td><td class="num">${fmt(as,0)}</td><td class="num">${pc(as,ag)}</td><td class="num">${fmt(co,0)}</td><td class="num">${pc(co,as)}</td></tr>`; }).join("");
+    const [tg,ts,tc] = [sum(0),sum(1),sum(2)];
+    return `<table><thead><tr><th>Tipo de cita</th><th class="num">Agendadas</th><th class="num">Asistidas</th><th class="num">% asist.</th><th class="num">Consulta cerrada</th><th class="num">% cerr.</th></tr></thead><tbody>${tr}
+      <tr style="font-weight:600"><td>Total</td><td class="num">${fmt(tg,0)}</td><td class="num">${fmt(ts,0)}</td><td class="num">${pc(ts,tg)}</td><td class="num">${fmt(tc,0)}</td><td class="num">${pc(tc,ts)}</td></tr></tbody></table>`;
   })();
-  const cap = fine ? "Vista día/semana: citas asistidas por fecha de la cita (sin proyección)."
-    : (parcial ? `Real al ${C.corte}: <b style="color:var(--text)">${s.real}</b> · Proyección a cierre: <b style="color:var(--text)">${s.real+s.agendado}</b> (rango ${C.cur.bajo}–${C.cur.alto})`
-               : `Cierre de ${nombreMesLargo(m)}: <b style="color:var(--text)">${s.real}</b> citas asistidas`);
+  const cap = fine ? "Vista día/semana: por fecha de la cita (sin proyección). El 21-dic (reporte cortado a media tarde) se excluye en asistidas y con consulta cerrada."
+    : (parcial ? `Real al ${C.corte}: <b style="color:var(--text)">${s.real}</b> · Proyección a cierre: <b style="color:var(--text)">${s.real+s.agendado}</b> (rango ${c.bajo}–${c.alto})`
+               : `Cierre de ${nombreMesLargo(m)}: <b style="color:var(--text)">${s.real}</b>`);
   el.innerHTML = `
     <div class="panel">
-      <div class="panel-title">Consultas IECH (citas asistidas) — ${PERIOD_LABELS[currentPeriod]}</div>
+      <div class="panel-title">Consultas IECH — ${lbl} — ${PERIOD_LABELS[currentPeriod]}</div>
+      ${iechConsFiltrosHtml()}
       <div class="panel-badges" id="consultas-badges"></div>
       ${series ? `<div class="chart-box tall"><canvas id="chart-consultas-iech"></canvas></div>` : `<div class="unavailable">No disponible a nivel ${PERIOD_LABELS[currentPeriod].toLowerCase()}</div>`}
       <div style="font-size:11.5px; color:var(--axis); margin-top:6px;">${cap}</div>
     </div>
     <div class="panel">
-      <div class="panel-title">Mix por motivo y asistencia — ${nombreMesLargo(m)} ${(typeof window.getAnioVigente==="function")?window.getAnioVigente():2026}</div>
+      <div class="panel-title">Tipos de cita y asistencia — ${nombreMesLargo(m)} ${(typeof window.getAnioVigente==="function")?window.getAnioVigente():2026}${parcial?" (al "+C.corte.slice(0,6)+")":""}</div>
       ${tabla}
-      <div style="font-size:11px; color:var(--axis); margin-top:8px;">Asistidas = citas con asistencia registrada (ASIS.), por fecha de la cita; «Primera vez» = motivos «1A…» (internet, referida, grupo). ${parcial ? "Proyección dic: "+C.cur.metodo : ""} No es comparable con las consultas de CDMX, GDL y Metepec (ahí solo cuentan Primera Vez Terminada).</div>
+      <div style="font-size:11px; color:var(--axis); margin-top:8px;">Asistidas = citas con asistencia registrada, por fecha de la cita; «Consulta cerrada» = asistidas con la consulta terminada por el médico (subconjunto). «Primera vez» = motivos «1A…» (internet, referida, grupo); «Otros» = inseminación, monitoreo, congelación, hidrosonografía y citas sin motivo (casi no asisten). ${parcial ? "Proyección dic: "+C.metodo : ""} No es comparable con las consultas de CDMX, GDL y Metepec (ahí solo cuentan Primera Vez Terminada).</div>
     </div>`;
   if (series){
     drawEvolutivoBar("chart-consultas-iech", series, intFmt);
@@ -1425,13 +1455,14 @@ function satDeptRows(k){
 function iechHighlights(){
   const out = iechHighlightsBase();
   try {
-    const m = window.getMesVigente(), C = window.IECH.consultas, c = C && iechConsMonth(m), p = C && iechConsMonth(m-1);
-    if (c){
+    const m = window.getMesVigente(), C = window.IECH.consultas, c = C && iechConsMonth(m,"asis","all"), p = C && iechConsMonth(m-1,"asis","all"), gm = C && C.g[String(m)];
+    if (c && gm){
       const vs = p ? `${c.proy>=p.proy?"+":""}${fmt((c.proy/p.proy-1)*100,0)}% vs ${nombreMesLargo(m-1)} (${fmt(p.proy,0)})` : "";
-      const d = c.det, mix = `primera vez ${fmt(d.pv,0)} (${fmt(d.pv/d.asis*100,0)}%), subsecuentes ${fmt(d.sub,0)}, inseminaciones ${fmt(d.ins,0)}`;
-      out.push(m === C.cur.mes
-        ? `Consultas IECH (citas asistidas): ${fmt(c.real,0)} al ${C.corte} y ${fmt(c.proy,0)} proyectadas a cierre (rango ${c.bajo}–${c.alto}${vs?", "+vs:""}). Mix al corte: ${mix}; asistencia ${fmt(d.asis/d.tot*100,0)}% de ${fmt(d.tot,0)} citas agendadas.`
-        : `Consultas IECH (citas asistidas) en ${nombreMesLargo(m)}: ${fmt(c.real,0)}${vs?" ("+vs+")":""}. Mix: ${mix}; asistencia ${fmt(d.asis/d.tot*100,0)}% de ${fmt(d.tot,0)} citas agendadas.`);
+      const pv = iechConsMonth(m,"asis","pv").real, sub = iechConsMonth(m,"asis","sub").real, ag = iechConsVal(m,"agend","all"), cer = iechConsVal(m,"cons","all");
+      const mix = `primera vez ${fmt(pv,0)} (${fmt(pv/c.real*100,0)}%), subsecuentes ${fmt(sub,0)}`;
+      out.push(m === C.mes
+        ? `Consultas IECH (citas asistidas): ${fmt(c.real,0)} al ${C.corte} y ${fmt(c.proy,0)} proyectadas a cierre (rango ${c.bajo}–${c.alto}${vs?", "+vs:""}). Mix al corte: ${mix}; con consulta cerrada ${fmt(cer,0)}; asistencia ${fmt(c.real/ag*100,0)}% de ${fmt(ag,0)} citas agendadas.`
+        : `Consultas IECH (citas asistidas) en ${nombreMesLargo(m)}: ${fmt(c.real,0)}${vs?" ("+vs+")":""}. Mix: ${mix}; con consulta cerrada ${fmt(cer,0)}; asistencia ${fmt(c.real/ag*100,0)}% de ${fmt(ag,0)} citas agendadas.`);
     }
   } catch (e) { console.warn("highlight consultas IECH", e); }
   return out;

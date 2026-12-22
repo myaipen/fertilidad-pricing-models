@@ -2435,7 +2435,7 @@ function rebuildAllFromCache() {
     const base = buildHubspotMetric(_rawCache["Hubspot"]);
     window.DATA.hubspot = {
       ...window.DATA.hubspot, ...base,
-      conversion_por_sede: _rawCache["HubspotSede"] ? buildHubspotSedeMetric(_rawCache["HubspotSede"]) : (window.DATA.hubspot || {}).conversion_por_sede,
+      conversion_por_sede: _rawCache["HubspotSedeMensual"] ? buildHubspotSedeMensualMetric(_rawCache["HubspotSedeMensual"]) : (_rawCache["HubspotSede"] ? buildHubspotSedeMetric(_rawCache["HubspotSede"]) : (window.DATA.hubspot || {}).conversion_por_sede), // 22-dic-2026: antes solo miraba la hoja vieja "HubspotSede" y dejaba las gráficas por sede con el dato de la visita anterior tras el refresco en segundo plano
       cohortes: _rawCache["HubspotCohortes"] ? buildHubspotCohortes(_rawCache["HubspotCohortes"]) : (window.DATA.hubspot || {}).cohortes,
       _sinDatosEsteAnio: false,
     };
