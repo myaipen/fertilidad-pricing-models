@@ -228,11 +228,11 @@ window.MES_HIGHLIGHTS_CURADOS = MESES_12.indexOf(window.DATA.mes_actual) + 1;
 // Atenciones = max(Real, promedio(Real/share al día 2, Real + peso restante x ritmo U3M)); Pacientes = Atenciones x ratio ago-oct.
 // Consultas: sin agenda leída para nov 3-30; proyección por RITMO (Real + peso restante x ritmo U3M por día hábil equivalente) = 299.
 // Oct queda cerrado (Real) en la columna de octubre del ranking; AJUSTE_ATEN_OCT_2026 solo aplica a octubre.
-// 22-dic-2026: CORTE 21-DIC-2026 (diciembre, 21 días de Real: 1 al 21 dic). Ingresos (Sheet Base: Real $12.45M, proyección $14.98M = central con factor estacional; CDMX 0.615, GDL 0.42, MTP 0.51), Atenciones (ATEN_PROY_DIC26_CORTE21), Pacientes, Servicios, Consultas (real 182, agenda 58, proyección 245; CONSULTAS_PROY, ranking y clase en data_clase.js), No Show (19.5%),
-// Subrogación (pacientes) y Médicos (PorMedico/ConceptosPorMedico/ConceptosMensual reconstruidos de cargos vRepro 1-21 dic; profesional de la línea, Enfermería/sin profesional = médico principal de la historia, fuera de roster = Sin médico asignado) al 21-dic.
-// Medifert (data_medifert.js) al 21-dic; IECH (data_iech.js) y Clínica Valle (data_cmv.js) siguen con sus reportes al 20-dic (sin archivo nuevo). HubSpot (leads 1,468, citas 311, mecanismos, clínicas, cohortes: CORTE_HUBSPOT_DIA = 21; citas del 15 al 21-dic por entrada a la etapa Cita Médica Agendada) al 21-dic. La conversión a tratamiento (data_conv.js) sigue a su corte anterior (7-dic).
-let CORTE_REAL_DIA = 21;
-const CORTE_HUBSPOT_DIA = 21; // HubSpot/mecanismos al corte 21-dic (Interesa2, fecha local del portal)
+// 28-dic-2026: CORTE 27-DIC-2026 (diciembre, 27 días de Real: 1 al 27 dic). Ingresos (Sheet Base: Real $13.28M, proyección $13.60M; remanente 28-31 dic = ritmo 22-26 dic x 0.33 (razón 2025 entre 28-31 y 22-27 dic) x 3.5 días ponderados), Atenciones (ATEN_PROY_DIC26_CORTE27), Pacientes, Servicios, Consultas (real 212, agenda 42, proyección 241; CONSULTAS_PROY, ranking y clase en data_clase.js), No Show (19.1%),
+// Subrogación (pacientes) y Médicos (PorMedico/ConceptosPorMedico/ConceptosMensual reconstruidos de cargos vRepro 1-27 dic; profesional de la línea, Enfermería/sin profesional = médico principal de la historia, fuera de roster = Sin médico asignado) al 27-dic.
+// Medifert (data_medifert.js) también al 27-dic (archivo Dic 2026 al 27; real $7.32M neto, proyección $7.66M, rango 7.54-7.99 con ritmo 22-27 dic x 0.5). IECH (data_iech.js, corte 21-dic) y Clínica Valle (data_cmv.js, corte 20-dic) siguen con sus reportes anteriores (sin archivo nuevo). HubSpot (leads 1,799, citas 381, mecanismos, clínicas, cohortes: CORTE_HUBSPOT_DIA = 27; citas por entrada a la etapa Cita Médica Agendada) al 27-dic. La conversión a tratamiento (data_conv.js) sigue a su corte anterior.
+let CORTE_REAL_DIA = 27;
+const CORTE_HUBSPOT_DIA = 27; // HubSpot/mecanismos al corte 27-dic (Interesa2, fecha local del portal)
 const CORTE_MES = 12; // mes (1-12) al que corresponde CORTE_REAL_DIA
 window.getCorteRealDia = () => CORTE_REAL_DIA;
 window.mesVigenteEstaCerrado = () => mesVigenteCerrado(MES_VIGENTE);
@@ -1077,7 +1077,7 @@ function buildMonthlyRealMetric(rows, anio = ANIO_VIGENTE, esAtenciones = false,
   //   CDMX min=0.2168 (ene), GDL min=0.3151 (feb), MTP min=0.1953 (may).
   const RATIO_PACIENTES_POR_ATENCION = { CDMX: 0.3095, GDL: 0.4141, MTP: 0.3613, total: 0.3337 };
   // DICIEMBRE 2026: razón pacientes/atención de los primeros 6 días del mes por sede (292/539, 55/121, 16/41) mezclada con sep–nov (CDMX .2737, GDL .3991, MTP .3938).
-  const RATIO_PACIENTES_DIC26 = { CDMX: 0.2737, GDL: 0.3991, MTP: 0.3938, total: 0.2984 };
+  const RATIO_PACIENTES_DIC26 = { CDMX: 0.3176, GDL: 0.4215, MTP: 0.2633, total: 0.3345 };
   // CAMBIO (14-sep-2026, 3ª pasada): Marite señaló que Atenciones (3,630 proy.,
   // +17% vs. agosto) Y Pacientes (heredado de Atenciones, +5% vs. agosto)
   // proyectaban POR ENCIMA de agosto en el mismo momento en que Ingresos
@@ -1184,11 +1184,11 @@ function buildMonthlyRealMetric(rows, anio = ANIO_VIGENTE, esAtenciones = false,
     // 7.5% y sin sesgo; la curva de máximo histórico + techo por ticket máximo daba sub-proyección). Metepec ya descuenta el bloqueo de agenda 16-20-nov.
     // Con el ingreso de subrogación aparte, el ticket sin subrogación es ~$5.2K (igual que octubre), así que el techo por ticket máximo ya no aplica este mes.
     // Pacientes = Atenciones x razón pacientes/atención (arriba). Se ignora si cambia el corte o el mes.
-    // DICIEMBRE 2026 (21-dic-2026, corte 20-dic; antes corte 14-dic: 1910/403/163): Atenciones proyectadas con la mezcla ritmo del mes / histórico sep–nov (a = Wel/(Wel+10)), sin líneas de almacenamiento,
+    // DICIEMBRE 2026 (28-dic-2026, corte 27-dic; antes corte 21-dic: 1986/451/192): Atenciones proyectadas con la mezcla ritmo del mes / histórico sep–nov (a = Wel/(Wel+10)), sin líneas de almacenamiento,
     // con factor estacional de diciembre (dic-25 vs sep–nov-25). Pacientes = Atenciones x razón (RATIO_PACIENTES_DIC26, abajo). Se ignora si cambia el corte o el mes.
-    const ATEN_PROY_DIC26_CORTE21 = { CDMX: 1986, GDL: 451, MTP: 192 };
-    if (esAtenciones && anio === 2026 && MES_VIGENTE === 12 && CORTE_REAL_DIA === 21 && ATEN_PROY_DIC26_CORTE21[sede]) {
-      return Math.max(actual, ATEN_PROY_DIC26_CORTE21[sede]);
+    const ATEN_PROY_DIC26_CORTE27 = { CDMX: 1848, GDL: 524, MTP: 202 };
+    if (esAtenciones && anio === 2026 && MES_VIGENTE === 12 && CORTE_REAL_DIA === 27 && ATEN_PROY_DIC26_CORTE27[sede]) {
+      return Math.max(actual, ATEN_PROY_DIC26_CORTE27[sede]);
     }
     const ATEN_PROY_NOV26_CORTE29 = { CDMX: 2602, GDL: 672, MTP: 180 };
     if (esAtenciones && anio === 2026 && MES_VIGENTE === 11 && CORTE_REAL_DIA === 29 && ATEN_PROY_NOV26_CORTE29[sede]) {
@@ -1346,17 +1346,17 @@ function buildMonthlyRealMetric(rows, anio = ANIO_VIGENTE, esAtenciones = false,
   ============================================================================
 */
 const CONSULTAS_PROY = {
-  // 22-dic-2026 (corte 21-dic): DICIEMBRE EN CURSO, proyección ACTIVA. Real (Terminadas Primera Vez, 1-21 dic) CDMX 104, GDL 59, MTP 19 = 182; agenda pendiente (22-31 dic, Citado/Confirmada/En Consulta) 29/27/2 = 58.
-  // Piso = real + agenda x show rate por sede (CDMX 65%, GDL 72%, MTP 70%; -10% adicional en 24, 28-31 dic por fiestas): CDMX 122, GDL 78, MTP 20 = 220. Base (proyección) = real + suma por día de max(agenda del día x show rate, ritmo diario x peso del día x s), con ritmo = real / días hábiles ponderados
-  // transcurridos, s = 1 hasta el 19-dic y 0.8 desde el 21-dic (la agenda aún no madura) y días hábiles ponderados (L-V 1, sáb .55, 24 y 31-dic .5, feriados 0). Rango = (min, max) por sensibilidad del show rate (75-85%) y de s (.714-.90).
+  // 28-dic-2026 (corte 27-dic): DICIEMBRE EN CURSO, proyección ACTIVA. Real (Terminadas Primera Vez, 1-27 dic) CDMX 115, GDL 77, MTP 20 = 212; agenda pendiente (28-31 dic, Citado/Confirmada/En Consulta) 22/19/1 = 42.
+  // Piso = real + agenda x show rate por sede (CDMX 65%, GDL 72%, MTP 70%; -10% adicional en 28-31 dic por fiestas): CDMX 128, GDL 89, MTP 21 = 238. Base (proyección) = real + suma por día de max(agenda del día x show rate, ritmo diario x peso del día x s), con ritmo = mín(real / días hábiles
+  // ponderados transcurridos, terminadas del 22 al 26-dic / 3.05 días ponderados), s = 0.8 y días hábiles ponderados (L-V 1, sáb .55, 24 y 31-dic .5, feriados 0). Rango = (min, max) por sensibilidad del show rate (75-85%) y de s (.714-.90).
   // Noviembre cerrado: CDMX 191, GDL 121, MTP 34 = 346.
-  anio: 2026, mes: 12, corte: 21, showRate: "por sede (CDMX 65%, GDL 72%, MTP 70%; -10% adicional en 24, 28, 29, 30 y 31-dic)", showRateCorto: "por sede", modelo: "bru", m6: 206,
+  anio: 2026, mes: 12, corte: 27, showRate: "por sede (CDMX 65%, GDL 72%, MTP 70%; -10% adicional en 28, 29, 30 y 31-dic)", showRateCorto: "por sede", modelo: "bru", m6: 206,
   sedes: {
-    CDMX: { piso: 122, base: 137, min: 133, max: 141 },
-    GDL:  { piso: 78, base: 83,  min: 81,  max: 86 },
-    MTP:  { piso: 20, base: 25,  min: 25,  max: 26 },
+    CDMX: { piso: 128, base: 129, min: 128, max: 130 },
+    GDL:  { piso: 89, base: 91,  min: 90,  max: 92 },
+    MTP:  { piso: 21, base: 21,  min: 21,  max: 21 },
   },
-  total: { piso: 220, base: 245, min: 239, max: 253 },
+  total: { piso: 238, base: 241, min: 239, max: 243 },
 };
 // 24-nov-2026 (pedido de Marite): consultas terminadas (Primera Vez, Terminada) de la Dra. Mónica Olavarria desde el 19-oct-2026 se muestran como Benito Juárez
 // (solo atiende ahí). vRepro las registra en la delegación CDMX, por lo que CDMX total no cambia: se parte el "Real" en Ciudad de México + Benito Juárez.
@@ -1600,60 +1600,62 @@ const CONSULTAS_NOV_PROYECTADO = {
  "FERTILIDAD INTEGRAL Ciudad de México|Check up Integral": 2,
  "FERTILIDAD INTEGRAL Guadalajara|Asesoria catalogos": 1,
 };
-// Diciembre 2026 del ranking de consultas (EN CURSO, corte 21-dic-2026): Terminadas del grupo Primera Vez del 1 al 21-dic (CDMX 104, GDL 59, MTP 19 = 182), por agrupación (misma agrupación del ranking).
+// Diciembre 2026 del ranking de consultas (EN CURSO, corte 27-dic-2026): Terminadas del grupo Primera Vez del 1 al 27-dic (CDMX 115, GDL 77, MTP 20 = 212), por agrupación (misma agrupación del ranking).
 // Proyección (CONSULTAS_DIC_PROYECTADO, solo si consultasProyActiva()): real + remanente (base - real) repartido con la mezcla por agrupación de oct-nov; suma = 137 + 83 + 25 = 245.
 const CONSULTAS_VREPRO_DIC_2026 = {
- "FERTILIDAD INTEGRAL Ciudad de México|Consulta primera vez": 53,
- "FERTILIDAD INTEGRAL Guadalajara|Check up Ginecologico": 24,
- "FERTILIDAD INTEGRAL Ciudad de México|Fertility Check up Mujeres": 17,
+ "FERTILIDAD INTEGRAL Ciudad de México|Consulta primera vez": 58,
+ "FERTILIDAD INTEGRAL Guadalajara|Check up Ginecologico": 27,
+ "FERTILIDAD INTEGRAL Ciudad de México|Fertility Check up Mujeres": 22,
+ "FERTILIDAD INTEGRAL Guadalajara|Consulta primera vez": 14,
  "FERTILIDAD INTEGRAL Guadalajara|Fertility Check up Mujeres": 12,
- "FERTILIDAD INTEGRAL Metepec|Consulta primera vez": 10,
- "FERTILIDAD INTEGRAL Guadalajara|Consulta primera vez": 10,
- "FERTILIDAD INTEGRAL Guadalajara|Check up Integral": 8,
+ "FERTILIDAD INTEGRAL Metepec|Consulta primera vez": 11,
+ "FERTILIDAD INTEGRAL Guadalajara|Check up Integral": 11,
+ "FERTILIDAD INTEGRAL Ciudad de México|Fertility Check up Parejas": 9,
  "FERTILIDAD INTEGRAL Ciudad de México|Consulta de Primera Vez IP's": 8,
- "FERTILIDAD INTEGRAL Ciudad de México|Fertility Check up Parejas": 8,
  "FERTILIDAD INTEGRAL Metepec|Check up Ginecologico": 7,
  "FERTILIDAD INTEGRAL Ciudad de México|Check up Ginecologico": 6,
  "FERTILIDAD INTEGRAL Ciudad de México|Check up Integral": 6,
+ "FERTILIDAD INTEGRAL Guadalajara|Check-up SOP": 6,
  "FERTILIDAD INTEGRAL Ciudad de México|Check-up SOP": 3,
- "FERTILIDAD INTEGRAL Guadalajara|Check-up SOP": 2,
+ "FERTILIDAD INTEGRAL Guadalajara|Fertility Check up Parejas": 3,
+ "FERTILIDAD INTEGRAL Guadalajara|Consulta Obstetricia": 2,
  "FERTILIDAD INTEGRAL Metepec|Check up Integral": 2,
  "FERTILIDAD INTEGRAL Ciudad de México|Fertility Check up Hombres": 1,
  "FERTILIDAD INTEGRAL Ciudad de México|Consulta Obstetricia": 1,
  "FERTILIDAD INTEGRAL Guadalajara|Consulta ginecológica": 1,
  "FERTILIDAD INTEGRAL Guadalajara|Consulta materno fetal": 1,
  "FERTILIDAD INTEGRAL Ciudad de México|Consulta ginecológica": 1,
- "FERTILIDAD INTEGRAL Guadalajara|Consulta Obstetricia": 1,
 };
 const CONSULTAS_DIC_PROYECTADO = {
- "FERTILIDAD INTEGRAL Ciudad de México|Consulta primera vez": 71,
- "FERTILIDAD INTEGRAL Guadalajara|Check up Ginecologico": 30,
+ "FERTILIDAD INTEGRAL Ciudad de México|Consulta primera vez": 64,
+ "FERTILIDAD INTEGRAL Guadalajara|Check up Ginecologico": 31,
  "FERTILIDAD INTEGRAL Ciudad de México|Fertility Check up Mujeres": 26,
- "FERTILIDAD INTEGRAL Guadalajara|Consulta primera vez": 16,
+ "FERTILIDAD INTEGRAL Guadalajara|Consulta primera vez": 19,
  "FERTILIDAD INTEGRAL Guadalajara|Fertility Check up Mujeres": 14,
- "FERTILIDAD INTEGRAL Metepec|Consulta primera vez": 13,
- "FERTILIDAD INTEGRAL Guadalajara|Check up Integral": 10,
- "FERTILIDAD INTEGRAL Metepec|Check up Ginecologico": 10,
+ "FERTILIDAD INTEGRAL Guadalajara|Check up Integral": 12,
+ "FERTILIDAD INTEGRAL Metepec|Consulta primera vez": 11,
  "FERTILIDAD INTEGRAL Ciudad de México|Consulta de Primera Vez IP's": 9,
  "FERTILIDAD INTEGRAL Ciudad de México|Fertility Check up Parejas": 9,
- "FERTILIDAD INTEGRAL Ciudad de México|Check up Ginecologico": 8,
+ "FERTILIDAD INTEGRAL Guadalajara|Check-up SOP": 8,
  "FERTILIDAD INTEGRAL Ciudad de México|Check up Integral": 7,
- "FERTILIDAD INTEGRAL Guadalajara|Check-up SOP": 7,
- "FERTILIDAD INTEGRAL Ciudad de México|Check-up SOP": 4,
+ "FERTILIDAD INTEGRAL Ciudad de México|Check up Ginecologico": 7,
+ "FERTILIDAD INTEGRAL Metepec|Check up Ginecologico": 7,
+ "FERTILIDAD INTEGRAL Ciudad de México|Check-up SOP": 3,
  "FERTILIDAD INTEGRAL Guadalajara|Fertility Check up Parejas": 3,
+ "FERTILIDAD INTEGRAL Ciudad de México|Consulta Obstetricia": 2,
+ "FERTILIDAD INTEGRAL Guadalajara|Consulta Obstetricia": 2,
  "FERTILIDAD INTEGRAL Metepec|Check up Integral": 2,
- "FERTILIDAD INTEGRAL Ciudad de México|Consulta ginecológica": 1,
- "FERTILIDAD INTEGRAL Ciudad de México|Consulta Obstetricia": 1,
  "FERTILIDAD INTEGRAL Ciudad de México|Fertility Check up Hombres": 1,
- "FERTILIDAD INTEGRAL Guadalajara|Consulta materno fetal": 1,
- "FERTILIDAD INTEGRAL Guadalajara|Consulta Obstetricia": 1,
+ "FERTILIDAD INTEGRAL Ciudad de México|Consulta ginecológica": 1,
  "FERTILIDAD INTEGRAL Guadalajara|Consulta ginecológica": 1,
+ "FERTILIDAD INTEGRAL Guadalajara|Consulta materno fetal": 1,
+ "FERTILIDAD INTEGRAL Metepec|Check-up SOP": 1,
 };
 function aplicarOverrideVRepro(rows) {
   if (ANIO_VIGENTE !== 2026) return rows;
   const OCT = CONSULTAS_VREPRO_OCT_2026; // octubre CERRADO (real, corte 31-oct), sin importar el mes que se esté viendo
   const NOV = CONSULTAS_VREPRO_NOV_2026; // noviembre CERRADO
-  const DIC = consultasProyActiva() ? CONSULTAS_DIC_PROYECTADO : CONSULTAS_VREPRO_DIC_2026; // diciembre: proyección activa (corte 21-dic)
+  const DIC = consultasProyActiva() ? CONSULTAS_DIC_PROYECTADO : CONSULTAS_VREPRO_DIC_2026; // diciembre: proyección activa (corte 27-dic)
   const out = [];
   const vistos = new Set();
   for (const r of (rows || [])) {
