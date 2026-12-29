@@ -2108,7 +2108,7 @@ function buildCxc(){
   const S = Q.S, X = window.CXC;
   const pctReal = S.neto > 0 ? S.real / S.neto : null;
   const viejo = S.bk[3] + S.bk[4];
-  if (notaEl) notaEl.textContent = `Facturas emitidas en ${Q.label} · corte de la fuente: ${X.corte} (la antigüedad se mide contra esa fecha; esta sección no avanza con el corte semanal del resto del tablero).`;
+  if (notaEl) notaEl.textContent = `Facturas emitidas en ${Q.label} · lectura de vRepro al ${X.corte} (la antigüedad se mide contra esa fecha; se actualiza en cada corte del tablero).`;
   const bkCol = ["#7096B0","#7096B0","#D4A373","#B66863","#B66863"];
   el.innerHTML = `
     <div class="panel">
@@ -2198,7 +2198,7 @@ function buildCxc(){
   topEl.innerHTML = `<div class="grid-2" style="margin-bottom:16px;">${depHtml}${svHtml}</div>
     <div class="panel">
       <div class="panel-title">Las 10 facturas con mayor pendiente real · ${Q.label}</div>
-      <div class="patient-note">Solo folio, sede y montos (sin paciente). El detalle por paciente está en el dashboard de conciliación. Metodología: pendiente real = saldo vRepro neto de notas de crédito − cobros ya registrados en tesorería − depósitos del paciente sin aplicar.</div>
+      <div class="patient-note">Solo folio, sede y montos (sin paciente). El detalle por paciente se consulta en vRepro. Metodología: pendiente real = saldo de facturas 2026 en vRepro − notas de crédito (serie R) − depósitos del paciente sin aplicar (movimientos 2026 de tesorería, aplicados a las facturas más antiguas).</div>
       <table>
         <thead><tr><th>Folio</th><th>Sede</th><th class="num">Antigüedad</th><th class="num">Factura</th><th class="num">Saldo neto</th><th class="num">Pendiente real</th><th>Estatus</th></tr></thead>
         <tbody>${S.top.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td class="num">${fmt(r[2],0)} d</td><td class="num">$${fmt(r[3],0)}</td><td class="num">$${fmt(r[4],0)}</td><td class="num"><b>$${fmt(r[5],0)}</b></td><td>${X.estatus[r[6]]}</td></tr>`).join("")}</tbody>
