@@ -1272,21 +1272,21 @@ window.DATA = {
       },
       "actual": {
         "Valoración": {
-          "pacientes": 1,
-          "ingreso": 1422.41,
+          "pacientes": 8,
+          "ingreso": 11379.28,
           "ticket": 1422.41
         },
         "Programa Activo": {
-          "pacientes": 4,
-          "ingreso": 840142.44,
-          "ticket": 210035.61
+          "pacientes": 5,
+          "ingreso": 1263289.31,
+          "ticket": 252657.86
         }
       },
       "totalPacientesYTD": {
-        "Valoración": 176,
-        "Programa Activo": 42
+        "Valoración": 183,
+        "Programa Activo": 43
       },
-      "ingresoYTD": 8456676.93
+      "ingresoYTD": 8889780.67
     },
     "CDMX": {
       "labels": [
@@ -1332,21 +1332,21 @@ window.DATA = {
       },
       "actual": {
         "Valoración": {
-          "pacientes": 1,
-          "ingreso": 1422.41,
+          "pacientes": 8,
+          "ingreso": 11379.28,
           "ticket": 1422.41
         },
         "Programa Activo": {
-          "pacientes": 4,
-          "ingreso": 840142.44,
-          "ticket": 210035.61
+          "pacientes": 5,
+          "ingreso": 1263289.31,
+          "ticket": 252657.86
         }
       },
       "totalPacientesYTD": {
-        "Valoración": 174,
-        "Programa Activo": 41
+        "Valoración": 181,
+        "Programa Activo": 42
       },
-      "ingresoYTD": 8401073.49
+      "ingresoYTD": 8834177.23
     },
     "GDL": {
       "labels": [

@@ -1101,7 +1101,7 @@ function drawConsultasChartClase(ctx, s){
   const n = labels.length;
   const sumArr = k => Array.from({length:n}, (_,i)=> use.reduce((a,c)=> a + (perCl[c][k][i]||0), 0));
   const agA = sumArr("agenda"), nuA = sumArr("nuevas");
-  if (agA.some(v=>v>0)) datasets.push({ label: proyAct ? `Agendadas × show rate ${CONSULTAS_PROY.showRate}%` : "Agendado", data: agA, backgroundColor: COLORS.pink, borderRadius:4, maxBarThickness:34, stack:"s" });
+  if (agA.some(v=>v>0)) datasets.push({ label: proyAct ? `Agendadas × show rate ${CONSULTAS_PROY.showRateCorto || (CONSULTAS_PROY.showRate + "%")}` : "Agendado", data: agA, backgroundColor: COLORS.pink, borderRadius:4, maxBarThickness:34, stack:"s" });
   if (nuA.some(v=>v>0)) datasets.push({ label: "Nuevas citas esperadas", data: nuA, backgroundColor: "#EDB9CE", borderRadius:4, maxBarThickness:34, stack:"s" });
   datasets[0]._fmt = v => fmt(v,0);
   charts["chart-consultas-stack"] = new Chart(ctx, {
@@ -1264,7 +1264,7 @@ function buildConsultasIech(el){
     return `<table><thead><tr><th>Tipo de cita</th><th class="num">Agendadas</th><th class="num">Asistidas</th><th class="num">% asist.</th><th class="num">Consulta cerrada</th><th class="num">% cerr.</th></tr></thead><tbody>${tr}
       <tr style="font-weight:600"><td>Total</td><td class="num">${fmt(tg,0)}</td><td class="num">${fmt(ts,0)}</td><td class="num">${pc(ts,tg)}</td><td class="num">${fmt(tc,0)}</td><td class="num">${pc(tc,ts)}</td></tr></tbody></table>`;
   })();
-  const cap = fine ? "Vista día/semana: por fecha de la cita (sin proyección). El 21-dic (reporte cortado a media tarde) se excluye en asistidas y con consulta cerrada."
+  const cap = fine ? "Vista día/semana: por fecha de la cita (sin proyección)."
     : (parcial ? `Real al ${C.corte}: <b style="color:var(--text)">${s.real}</b> · Proyección a cierre: <b style="color:var(--text)">${s.real+s.agendado}</b> (rango ${c.bajo}–${c.alto})`
                : `Cierre de ${nombreMesLargo(m)}: <b style="color:var(--text)">${s.real}</b>`);
   el.innerHTML = `
