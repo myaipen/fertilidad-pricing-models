@@ -2753,11 +2753,11 @@ function ajustarConsultasProyUI() {
   if (!cont) return;
   const sub = cont.previousElementSibling;
   let nota = document.getElementById("consultas-proy-nota");
-  if (typeof currentScope !== "undefined" && currentScope === "IECH") { // IECH (Obispado): consultas asistidas con su propio panel; solo se corrige "Real a la fecha" del KPI
+  if (typeof currentScope !== "undefined" && (currentScope === "IECH" || currentScope === "CMV")) { // IECH (Obispado): consultas asistidas con su propio panel; solo se corrige "Real a la fecha" del KPI
     if (nota) nota.remove();
     try {
       if (typeof currentPeriod !== "undefined" && currentPeriod === "mes") {
-        const rm = Number(monthlySeries("IECH", "consultas").real);
+        const rm = Number(monthlySeries(currentScope, "consultas").real);
         if (isFinite(rm)) document.querySelectorAll("#kpi-row .kpi-card").forEach(c => { const l = c.querySelector(".kpi-label"), sb = c.querySelector(".kpi-sub"); if (l && /Consultas/.test(l.textContent) && sb && /Real a la fecha/.test(sb.textContent)) sb.textContent = "Real a la fecha: " + Math.round(rm); });
       }
     } catch (_) {}
